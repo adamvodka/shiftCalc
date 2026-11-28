@@ -25,7 +25,19 @@ export function CalendarPicker({
 }: Props) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const optionsRef = useRef<HTMLDivElement>(null)
   const selected = options.find((option) => option.value === value)
+
+  useEffect(() => {
+    if (!open) return
+    const list = optionsRef.current
+    const selectedOption = list?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!list || !selectedOption) return
+    list.scrollTop = Math.max(
+      0,
+      selectedOption.offsetTop - (list.clientHeight - selectedOption.clientHeight) / 2,
+    )
+  }, [open, value])
 
   useEffect(() => {
     if (!open) return
@@ -60,7 +72,12 @@ export function CalendarPicker({
         <Icon icon={ChevronDown} className="picker-chevron" size={15} />
       </Button>
       {open && (
-        <div className="calendar-picker-options" role="listbox" aria-label={label}>
+        <div
+          className="calendar-picker-options"
+          role="listbox"
+          aria-label={label}
+          ref={optionsRef}
+        >
           {options.map((option) => (
             <Button
               type="button"
