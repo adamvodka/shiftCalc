@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { DatePicker } from '../ui/DatePicker'
 import { hasPlanConflict } from '../../features/schedule/scheduleEngine'
 import type {
   Rotation,
@@ -355,7 +356,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
       {schedule.rotations.length > 0 && (
         <form className="settings-form assign-form" onSubmit={assignRotation}>
           <h3>Przypisz do kalendarza</h3>
-          <div className="form-grid">
+          <div className="assign-fields">
             <label>
               Rotacja
               <select
@@ -369,25 +370,25 @@ export function RotationSettings({ schedule, onChange }: Props) {
                 ))}
               </select>
             </label>
-            <label>
-              Pierwszy dzień cyklu
-              <input
-                type="date"
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Ostatni dzień cyklu
-              <input
-                type="date"
-                value={endDate}
-                min={startDate}
-                onChange={(event) => setEndDate(event.target.value)}
-                required
-              />
-            </label>
+            <div className="assign-date-fields">
+              <label>
+                Pierwszy dzień cyklu
+                <DatePicker
+                  label="Pierwszy dzień cyklu"
+                  value={startDate}
+                  onChange={setStartDate}
+                />
+              </label>
+              <label>
+                Ostatni dzień cyklu
+                <DatePicker
+                  label="Ostatni dzień cyklu"
+                  value={endDate}
+                  min={startDate}
+                  onChange={setEndDate}
+                />
+              </label>
+            </div>
           </div>
           {selectedRotation && preview !== null && (
             <p className="form-hint">
@@ -452,25 +453,25 @@ export function RotationSettings({ schedule, onChange }: Props) {
                       ))}
                     </select>
                   </label>
-                  <label>
-                    Od
-                    <input
-                      type="date"
-                      value={editStartDate}
-                      onChange={(event) => setEditStartDate(event.target.value)}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Do
-                    <input
-                      type="date"
-                      value={editEndDate}
-                      min={editStartDate}
-                      onChange={(event) => setEditEndDate(event.target.value)}
-                      required
-                    />
-                  </label>
+                  <div className="plan-edit-dates">
+                    <label>
+                      Od
+                      <DatePicker
+                        label="Data początku"
+                        value={editStartDate}
+                        onChange={setEditStartDate}
+                      />
+                    </label>
+                    <label>
+                      Do
+                      <DatePicker
+                        label="Data końca"
+                        value={editEndDate}
+                        min={editStartDate}
+                        onChange={setEditEndDate}
+                      />
+                    </label>
+                  </div>
                   <div className="plan-edit-actions">
                     <button
                       type="button"
