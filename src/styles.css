@@ -925,6 +925,13 @@ select:focus-visible {
   width: 100%;
   min-width: 0;
 }
+.shift-form-field {
+  display: grid;
+  gap: 6px;
+  color: #777b8d;
+  font-size: 10px;
+  font-weight: 600;
+}
 .shift-time-fields {
   display: grid;
   grid-column: 1 / -1;

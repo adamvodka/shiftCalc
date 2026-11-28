@@ -137,39 +137,40 @@ export function ShiftSettings({ schedule, onChange }: Props) {
         <form className="settings-form" onSubmit={save}>
           <h3>{draft.id ? 'Edytuj zmianę' : 'Nowa zmiana'}</h3>
           <div className="shift-definition-fields">
-            <label className="shift-name-field">
-              Nazwa
+            <div className="shift-form-field shift-name-field">
+              <span id="shift-name-label">Nazwa</span>
               <input
+                aria-labelledby="shift-name-label"
                 value={draft.name}
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 placeholder="np. Dzienna"
                 required
               />
-            </label>
-            <label>
-              Kolor
+            </div>
+            <div className="shift-form-field">
+              <span>Kolor</span>
               <ColorPicker
                 color={draft.color}
                 onChange={(color) => setDraft({ ...draft, color })}
               />
-            </label>
+            </div>
             <div className="shift-time-fields">
-              <label>
-                Rozpoczęcie
+              <div className="shift-form-field">
+                <span>Rozpoczęcie</span>
                 <TimePicker
                   label="Godzina rozpoczęcia"
                   value={draft.startTime}
                   onChange={(startTime) => setDraft({ ...draft, startTime })}
                 />
-              </label>
-              <label>
-                Zakończenie
+              </div>
+              <div className="shift-form-field">
+                <span>Zakończenie</span>
                 <TimePicker
                   label="Godzina zakończenia"
                   value={draft.endTime}
                   onChange={(endTime) => setDraft({ ...draft, endTime })}
                 />
-              </label>
+              </div>
             </div>
           </div>
           <p className="form-hint">
