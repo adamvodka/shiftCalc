@@ -10,13 +10,13 @@
 
 ## Etapy
 
-1. **Podgląd i fundamenty** — ukończone: Vite, React, TypeScript, kalendarz, PWA, testy, lint i formatowanie.
-2. **Model grafiku i interakcje** — ukończone: własne definicje zmian, edycja dnia, cykle z dniami wolnymi, przypisanie rotacji do zakresu, wykrywanie nakładających się rotacji, ręczne wyjątki i wybór roku/miesiąca.
-3. **Raporty planu** — ukończone: zaplanowane godziny, liczba i rodzaj służb, zmiany w weekend/święto, pełny etat oraz miesięczny wymiar. Raport oznacza różnicę jako nadwyżkę/niedobór planu, nie potwierdzone nadgodziny.
+1. **Kalendarz i raporty — dopracowanie UI** — obecny etap: kompaktowa siatka miesiąca, czytelne kolory służb, brak dublującego podsumowania na dole.
+2. **Ustawienia widoku** — przełącznik jasny/ciemny, początek tygodnia (poniedziałek/niedziela) i opcjonalne numery tygodni. Zapis lokalny, bez konta.
+3. **Raport roczny** — opcjonalny widok 12 miesięcy z lekkim wykresem godzin względem normy i przejściem do raportu miesiąca.
 4. **Bilans rzeczywistego czasu** — dodać potwierdzanie przepracowanych godzin, jeżeli raport ma pokazywać faktyczne nadgodziny, a nie prognozę z grafiku.
 5. **Wysadka / odbiór nadgodzin** — osobny wpis odbioru czasu, nie definicja zmiany. Wskazuje datę oraz służbę zdjętą z planu i zmniejsza dostępne saldo o pełną długość tej służby. Implementować po ustaleniu ewidencji faktycznej pracy i salda.
-6. **Dane świąteczne i eksport** — ukończone wstępnie: ustawowa lista lokalna, odświeżanie API i cache offline; dalej dopracować eksport CSV/JSON.
-7. **PWA i niezawodność offline** — dopracować aktualizacje service workera, ikony, obsługę braku sieci i kopie zapasowe.
+6. **Eksport i kopie zapasowe** — najpierw eksport/import JSON/CSV; następnie rozważenie opcjonalnej synchronizacji chmurowej.
+7. **PWA i niezawodność offline** — dopracować aktualizacje service workera, ikony i obsługę braku sieci.
 8. **Publikacja** — GitHub Actions buduje `dist` i publikuje na GitHub Pages po pushu do `main`.
 
 ## Reguły do uzgodnienia

@@ -1,6 +1,7 @@
 import type { MonthlyReport } from '../../features/reports/monthlyReport'
 import { getShiftDurationHours } from '../../features/schedule/scheduleEngine'
 import type { Holiday, ScheduledShift } from '../../types/schedule'
+import { Button } from '../ui/Button'
 
 interface Props {
   month: Date
@@ -39,7 +40,8 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
       <section className="report-card">
         <div className="report-toolbar">
           <div className="report-period">
-            <button
+            <Button
+              variant="icon"
               className="arrow"
               aria-label="Poprzedni miesiąc"
               onClick={() =>
@@ -47,7 +49,7 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
               }
             >
               ‹
-            </button>
+            </Button>
             <select
               aria-label="Miesiąc raportu"
               value={month.getMonth()}
@@ -76,7 +78,8 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
                 </option>
               ))}
             </select>
-            <button
+            <Button
+              variant="icon"
               className="arrow"
               aria-label="Następny miesiąc"
               onClick={() =>
@@ -84,7 +87,7 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
               }
             >
               ›
-            </button>
+            </Button>
           </div>
           <span className="report-basis">Pełny etat · okres 1. do końca miesiąca</span>
         </div>

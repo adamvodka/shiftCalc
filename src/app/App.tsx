@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar } from '../components/Calendar/Calendar'
-import { MonthlySummary } from '../components/MonthlySummary/MonthlySummary'
 import { ReportsPage } from '../components/Reports/ReportsPage'
 import { SettingsPage } from '../components/Settings/SettingsPage'
 import { Sidebar } from '../components/Navigation/Sidebar'
 import { TopBar } from '../components/Navigation/TopBar'
 import { ShiftEditor } from '../components/ShiftEditor/ShiftEditor'
+import { CalendarAddMenu } from '../components/Calendar/CalendarAddMenu'
 import {
   getStatutoryPolishHolidays,
   loadPolishHolidays,
@@ -15,18 +15,14 @@ import {
   resolveDay,
   resolveRange,
   setOverride,
-  summarizeMonth,
+  hasPlanConflict,
 } from '../features/schedule/scheduleEngine'
 import { loadSchedule, saveSchedule } from '../services/storage/scheduleStorage'
 import { createMonthlyReport } from '../features/reports/monthlyReport'
 import type { ScheduleState } from '../types/schedule'
 
 type Page = 'calendar' | 'reports' | 'settings'
-
-function localDateString() {
-  const today = new Date()
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-}
+type CalendarAction = 'shift' | 'rotation' | null
 
 export function App() {
   const [month, setMonth] = useState(
@@ -37,6 +33,10 @@ export function App() {
   )
   const [page, setPage] = useState<Page>('calendar')
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [calendarAction, setCalendarAction] = useState<CalendarAction>(null)
+  const [rotationId, setRotationId] = useState('')
+  const [rotationStart, setRotationStart] = useState<string | null>(null)
+  const [rotationError, setRotationError] = useState('')
   const [holidays, setHolidays] = useState(() =>
     getStatutoryPolishHolidays(new Date().getFullYear()),
   )
@@ -66,10 +66,6 @@ export function App() {
     const end = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
     return resolveRange(schedule, start, end)
   }, [schedule, month])
-  const summary = useMemo(() => {
-    const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`
-    return summarizeMonth(monthShifts, monthKey)
-  }, [month, monthShifts])
   const report = useMemo(
     () =>
       createMonthlyReport(
@@ -89,6 +85,54 @@ export function App() {
         (plan) => plan.startDate <= selectedDate && selectedDate <= plan.endDate,
       )
     : false
+
+  function handleCalendarDaySelect(date: string) {
+    if (calendarAction === 'shift') {
+      setCalendarAction(null)
+      setSelectedDate(date)
+      return
+    }
+    if (calendarAction === 'rotation') {
+      if (!rotationId) {
+        setRotationError('Najpierw wybierz rotację.')
+        return
+      }
+      if (!rotationStart) {
+        setRotationStart(date)
+        setRotationError('Teraz kliknij ostatni dzień zakresu.')
+        return
+      }
+      const startDate = date < rotationStart ? date : rotationStart
+      const endDate = date < rotationStart ? rotationStart : date
+      const candidate = { id: crypto.randomUUID(), rotationId, startDate, endDate }
+      if (hasPlanConflict(schedule.plans, candidate)) {
+        setRotationError('Ten zakres nachodzi na inną rotację. Wybierz inny zakres.')
+        return
+      }
+      setSchedule((current) => ({
+        ...current,
+        plans: [...current.plans, candidate].sort((a, b) =>
+          a.startDate.localeCompare(b.startDate),
+        ),
+      }))
+      setCalendarAction(null)
+      setRotationStart(null)
+      setRotationError('')
+      return
+    }
+    setSelectedDate(date)
+  }
+
+  function beginRotationPlacement() {
+    setRotationId((current) =>
+      schedule.rotations.some((rotation) => rotation.id === current)
+        ? current
+        : (schedule.rotations[0]?.id ?? ''),
+    )
+    setRotationStart(null)
+    setRotationError('Wybierz rotację, a potem kliknij pierwszy i ostatni dzień zakresu.')
+    setCalendarAction('rotation')
+  }
 
   function saveOverride(date: string, shiftId: string | null) {
     setSchedule((current) => ({
@@ -113,6 +157,7 @@ export function App() {
         onNavigate={(nextPage) => {
           setPage(nextPage)
           setSelectedDate(null)
+          setCalendarAction(null)
         }}
       />
       <main className="main-content">
@@ -121,6 +166,7 @@ export function App() {
           onNavigate={(nextPage) => {
             setPage(nextPage)
             setSelectedDate(null)
+            setCalendarAction(null)
           }}
         />
         {page === 'calendar' ? (
@@ -131,29 +177,69 @@ export function App() {
                 <h1>Kalendarz</h1>
                 <p>Planuj służby i miej wszystko pod kontrolą.</p>
               </div>
-              <button
-                className="primary-button"
-                onClick={() => {
-                  const today = localDateString()
-                  const [year, monthIndex] = today.split('-').map(Number)
-                  setMonth(new Date(year, monthIndex - 1, 1))
-                  setSelectedDate(today)
+              <CalendarAddMenu
+                canAddRotation={schedule.rotations.length > 0}
+                onAddShift={() => {
+                  setRotationStart(null)
+                  setCalendarAction('shift')
                 }}
-              >
-                <span>＋</span> Dodaj zmianę
-              </button>
+                onAddRotation={beginRotationPlacement}
+              />
             </section>
+            {calendarAction && (
+              <section className="calendar-action-panel" aria-live="polite">
+                {calendarAction === 'shift' ? (
+                  <p>Kliknij dzień, w którym chcesz dodać lub zmienić służbę.</p>
+                ) : (
+                  <>
+                    <label>
+                      Rotacja
+                      <select
+                        value={rotationId}
+                        onChange={(event) => {
+                          setRotationId(event.target.value)
+                          setRotationStart(null)
+                          setRotationError(
+                            'Wybierz pierwszy, a potem ostatni dzień zakresu.',
+                          )
+                        }}
+                      >
+                        {schedule.rotations.map((rotation) => (
+                          <option key={rotation.id} value={rotation.id}>
+                            {rotation.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p>{rotationError}</p>
+                    {rotationStart && (
+                      <span className="range-selection-date">
+                        Początek: {rotationStart}
+                      </span>
+                    )}
+                  </>
+                )}
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    setCalendarAction(null)
+                    setRotationStart(null)
+                    setRotationError('')
+                  }}
+                >
+                  Anuluj
+                </button>
+              </section>
+            )}
             <Calendar
               month={month}
               schedule={schedule}
               holidays={activeHolidays}
               onMonthChange={setMonth}
-              onDaySelect={setSelectedDate}
+              selectionStart={rotationStart}
+              onDaySelect={handleCalendarDaySelect}
             />
-            <MonthlySummary hours={summary.hours} shiftCount={summary.shiftCount} />
-            <footer className="page-footer">
-              ShiftCalc <span>·</span> Prosty porządek w grafiku
-            </footer>
           </>
         ) : page === 'reports' ? (
           <ReportsPage

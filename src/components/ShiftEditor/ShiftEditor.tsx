@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ShiftDefinition } from '../../types/schedule'
+import { Button } from '../ui/Button'
 
 interface Props {
   date: string
@@ -44,14 +45,15 @@ export function ShiftEditor({
         onSubmit={submit}
         onClick={(event) => event.stopPropagation()}
       >
-        <button
+        <Button
+          variant="icon"
           type="button"
           className="dialog-close"
           aria-label="Zamknij"
           onClick={onClose}
         >
           ×
-        </button>
+        </Button>
         <div className="eyebrow">EDYCJA GRAFIKU</div>
         <h2>{formattedDate}</h2>
         <label>
@@ -70,18 +72,26 @@ export function ShiftEditor({
         </label>
         <div className="dialog-actions">
           {hasOverride && (
-            <button
+            <Button
+              variant="secondary"
               type="button"
               className="secondary-button"
               onClick={() => onReset(date)}
             >
               {canRestoreRotation ? 'Przywróć rotację' : 'Usuń ręczne oznaczenie'}
-            </button>
+            </Button>
           )}
-          <button type="button" className="secondary-button" onClick={onClose}>
+          <Button
+            variant="secondary"
+            type="button"
+            className="secondary-button"
+            onClick={onClose}
+          >
             Anuluj
-          </button>
-          <button className="primary-button">Zapisz</button>
+          </Button>
+          <Button variant="primary" className="primary-button">
+            Zapisz
+          </Button>
         </div>
       </form>
     </div>

@@ -1,4 +1,10 @@
 import { useMemo } from 'react'
+import type { CSSProperties } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDayCell } from './CalendarDayCell'
+import { CalendarPicker } from './CalendarPicker'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
 import { resolveDay } from '../../features/schedule/scheduleEngine'
 import type { Holiday, ScheduleState } from '../../types/schedule'
 
@@ -8,6 +14,7 @@ interface Props {
   holidays: Holiday[]
   onMonthChange: (month: Date) => void
   onDaySelect: (date: string) => void
+  selectionStart?: string | null
 }
 
 const weekdays = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz']
@@ -23,6 +30,7 @@ export function Calendar({
   holidays,
   onMonthChange,
   onDaySelect,
+  selectionStart,
 }: Props) {
   const days = useMemo(() => {
     const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7
@@ -41,70 +49,59 @@ export function Calendar({
   return (
     <section className="calendar-card">
       <div className="calendar-toolbar">
-        <div className="month-switch">
-          <button
+        <div className="calendar-toolbar-left">
+          <Button
+            variant="icon"
             className="arrow"
             aria-label="Poprzedni miesiąc"
             onClick={() =>
               onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))
             }
           >
-            ‹
-          </button>
-          <label className="calendar-select-label">
-            <span className="visually-hidden">Miesiąc</span>
-            <select
-              aria-label="Miesiąc"
+            <Icon icon={ChevronLeft} size={19} />
+          </Button>
+          <div className="month-switch">
+            <CalendarPicker
+              label="Miesiąc"
               value={month.getMonth()}
-              onChange={(event) =>
-                onMonthChange(
-                  new Date(month.getFullYear(), Number(event.target.value), 1),
-                )
-              }
-            >
-              {monthNames.map((name, index) => (
-                <option value={index} key={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="calendar-select-label year-select">
-            <span className="visually-hidden">Rok</span>
-            <select
-              aria-label="Rok"
-              value={month.getFullYear()}
-              onChange={(event) =>
-                onMonthChange(new Date(Number(event.target.value), month.getMonth(), 1))
-              }
-            >
-              {years.map((year) => (
-                <option value={year} key={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
+              options={monthNames.map((label, value) => ({ label, value }))}
+              onChange={(value) => onMonthChange(new Date(month.getFullYear(), value, 1))}
+            />
+          </div>
+          <Button
+            variant="icon"
             className="arrow"
             aria-label="Następny miesiąc"
             onClick={() =>
               onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))
             }
           >
-            ›
-          </button>
-          <button
+            <Icon icon={ChevronRight} size={19} />
+          </Button>
+          <Button
+            variant="secondary"
             className="today-button"
             onClick={() =>
               onMonthChange(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
             }
           >
             Dzisiaj
-          </button>
+          </Button>
+        </div>
+        <div className="calendar-toolbar-right">
+          <CalendarPicker
+            label="Rok"
+            className="year-select"
+            value={month.getFullYear()}
+            options={years.map((year) => ({ label: String(year), value: year }))}
+            onChange={(value) => onMonthChange(new Date(value, month.getMonth(), 1))}
+          />
         </div>
       </div>
-      <div className="calendar-grid">
+      <div
+        className="calendar-grid"
+        style={{ '--calendar-weeks': days.length / 7 } as CSSProperties}
+      >
         {weekdays.map((day) => (
           <div className="weekday" key={day}>
             {day}
@@ -115,24 +112,17 @@ export function Calendar({
           const shift = resolveDay(schedule, key)
           const holiday = holidayByDate.get(key)
           return (
-            <button
-              className={`day-cell${inCurrentMonth ? '' : ' muted-day'}${key === todayKey ? ' today-cell' : ''}${holiday ? ' holiday-cell' : ''}`}
+            <CalendarDayCell
               key={key}
-              type="button"
-              aria-label={`${key}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}`}
-              onClick={() => onDaySelect(key)}
-            >
-              <span className="date-number">{date.getDate()}</span>
-              {holiday && <span className="holiday-name">{holiday}</span>}
-              {shift && (
-                <span
-                  className={`event ${shift.source}`}
-                  style={{ borderLeftColor: shift.color }}
-                >
-                  {shift.name} · {shift.startTime}–{shift.endTime}
-                </span>
-              )}
-            </button>
+              date={key}
+              dayNumber={date.getDate()}
+              inCurrentMonth={inCurrentMonth}
+              isToday={key === todayKey}
+              isSelectionStart={key === selectionStart}
+              holiday={holiday}
+              shift={shift}
+              onSelect={onDaySelect}
+            />
           )
         })}
       </div>

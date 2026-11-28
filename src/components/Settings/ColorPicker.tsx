@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
 
 interface Props {
   color: string
@@ -52,7 +55,8 @@ export function ColorPicker({ color, onChange }: Props) {
 
   return (
     <div className="color-picker" ref={pickerRef}>
-      <button
+      <Button
+        variant="quiet"
         type="button"
         className="color-picker-trigger"
         aria-expanded={open}
@@ -61,13 +65,14 @@ export function ColorPicker({ color, onChange }: Props) {
       >
         <i style={{ backgroundColor: color }} />
         <span>{color.toUpperCase()}</span>
-        <b>⌄</b>
-      </button>
+        <Icon icon={ChevronDown} className="color-picker-chevron" size={15} />
+      </Button>
       {open && (
         <div className="color-picker-popover" aria-label="Wybierz kolor">
           <div className="color-swatches">
             {colors.map((swatch) => (
-              <button
+              <Button
+                variant="quiet"
                 type="button"
                 key={swatch}
                 aria-label={`Wybierz kolor ${swatch}`}

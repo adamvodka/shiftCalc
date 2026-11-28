@@ -1,3 +1,6 @@
+import { BarChart3, CalendarDays, MoreHorizontal, Settings } from 'lucide-react'
+import { Icon } from '../ui/Icon'
+
 interface Props {
   page: 'calendar' | 'reports' | 'settings'
   onNavigate: (page: 'calendar' | 'reports' | 'settings') => void
@@ -17,19 +20,28 @@ export function Sidebar({ page, onNavigate }: Props) {
         className={`nav-item${page === 'calendar' ? ' active' : ''}`}
         onClick={() => onNavigate('calendar')}
       >
-        <span className="nav-icon">▦</span>Kalendarz
+        <span className="nav-icon">
+          <Icon icon={CalendarDays} size={18} />
+        </span>
+        Kalendarz
       </button>
       <button
         className={`nav-item${page === 'reports' ? ' active' : ''}`}
         onClick={() => onNavigate('reports')}
       >
-        <span className="nav-icon">▤</span>Raporty
+        <span className="nav-icon">
+          <Icon icon={BarChart3} size={18} />
+        </span>
+        Raporty
       </button>
       <button
         className={`nav-item${page === 'settings' ? ' active' : ''}`}
         onClick={() => onNavigate('settings')}
       >
-        <span className="nav-icon">⚙</span>Ustawienia
+        <span className="nav-icon">
+          <Icon icon={Settings} size={18} />
+        </span>
+        Ustawienia
       </button>
       <div className="sidebar-bottom">
         <div className="avatar">AW</div>
@@ -37,7 +49,9 @@ export function Sidebar({ page, onNavigate }: Props) {
           <strong>Moje konto</strong>
           <small>Dane zapisane lokalnie</small>
         </div>
-        <span className="more">•••</span>
+        <span className="more">
+          <Icon icon={MoreHorizontal} size={18} />
+        </span>
       </div>
     </aside>
   )

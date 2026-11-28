@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from 'react'
+import { Clock3, Plus, Repeat2 } from 'lucide-react'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+
+interface Props {
+  onAddShift: () => void
+  onAddRotation: () => void
+  canAddRotation: boolean
+}
+
+export function CalendarAddMenu({ onAddShift, onAddRotation, canAddRotation }: Props) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
+  return (
+    <div className="calendar-add-menu" ref={rootRef}>
+      <Button
+        type="button"
+        variant="primary"
+        className="primary-button add-menu-trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <Icon icon={Plus} size={16} /> Dodaj
+      </Button>
+      {open && (
+        <div className="calendar-add-options" role="menu">
+          <Button
+            type="button"
+            variant="quiet"
+            role="menuitem"
+            className="calendar-add-option"
+            onClick={() => {
+              setOpen(false)
+              onAddShift()
+            }}
+          >
+            <span className="add-option-icon">
+              <Icon icon={Clock3} size={18} />
+            </span>
+            <span>
+              <strong>Dodaj zmianę</strong>
+              <small>Wybierz dzień w kalendarzu</small>
+            </span>
+          </Button>
+          <Button
+            type="button"
+            variant="quiet"
+            role="menuitem"
+            className="calendar-add-option"
+            disabled={!canAddRotation}
+            onClick={() => {
+              setOpen(false)
+              onAddRotation()
+            }}
+          >
+            <span className="add-option-icon">
+              <Icon icon={Repeat2} size={18} />
+            </span>
+            <span>
+              <strong>Dodaj rotację</strong>
+              <small>Przypisz cykl do zakresu dat</small>
+            </span>
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

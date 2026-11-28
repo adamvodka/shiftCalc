@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ScheduleState, ShiftDefinition } from '../../types/schedule'
 import { ColorPicker } from './ColorPicker'
+import { Button } from '../ui/Button'
 
 interface Props {
   schedule: ScheduleState
@@ -79,9 +80,13 @@ export function ShiftSettings({ schedule, onChange }: Props) {
           <p>Zdefiniuj nazwy i godziny. Zmiana nocna może kończyć się następnego dnia.</p>
         </div>
         {!draft && (
-          <button className="primary-button" onClick={() => setDraft({ ...emptyShift })}>
+          <Button
+            variant="primary"
+            className="primary-button"
+            onClick={() => setDraft({ ...emptyShift })}
+          >
             ＋ Nowa zmiana
-          </button>
+          </Button>
         )}
       </div>
       {error && (
@@ -102,7 +107,8 @@ export function ShiftSettings({ schedule, onChange }: Props) {
                 {definition.startTime}–{definition.endTime} · {hoursFor(definition)} godz.
               </span>
             </div>
-            <button
+            <Button
+              variant="quiet"
               className="text-button"
               onClick={() => {
                 setDraft({ ...definition })
@@ -110,13 +116,14 @@ export function ShiftSettings({ schedule, onChange }: Props) {
               }}
             >
               Edytuj
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="quiet"
               className="text-button danger-text"
               onClick={() => remove(definition)}
             >
               Usuń
-            </button>
+            </Button>
           </article>
         ))}
         {schedule.shiftDefinitions.length === 0 && (
@@ -170,7 +177,8 @@ export function ShiftSettings({ schedule, onChange }: Props) {
             Jeśli koniec wypada wcześniej niż początek, zmiana kończy się następnego dnia.
           </p>
           <div className="dialog-actions">
-            <button
+            <Button
+              variant="secondary"
               type="button"
               className="secondary-button"
               onClick={() => {
@@ -179,8 +187,10 @@ export function ShiftSettings({ schedule, onChange }: Props) {
               }}
             >
               Anuluj
-            </button>
-            <button className="primary-button">Zapisz zmianę</button>
+            </Button>
+            <Button variant="primary" className="primary-button">
+              Zapisz zmianę
+            </Button>
           </div>
         </form>
       )}
