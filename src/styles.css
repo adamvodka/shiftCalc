@@ -1020,6 +1020,48 @@ select:focus-visible {
 .plan-row {
   justify-content: space-between;
 }
+.assigned-plan {
+  display: grid;
+  gap: 8px;
+}
+.plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.plan-edit-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #ececf7;
+  border-radius: 10px;
+  background: #fafaff;
+}
+.plan-edit-form label {
+  display: grid;
+  gap: 6px;
+  color: #777b8d;
+  font-size: 10px;
+  font-weight: 600;
+}
+.plan-edit-form input,
+.plan-edit-form select {
+  min-width: 0;
+  border: 1px solid #e4e5ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #33364a;
+  padding: 9px;
+  font: 12px system-ui;
+}
+.plan-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .report-card {
   background: #fff;
   border: 1px solid #eceef4;
@@ -1041,15 +1083,9 @@ select:focus-visible {
 .report-period {
   gap: 9px;
 }
-.report-period select {
-  max-width: 130px;
-  border: 1px solid #e8e9f0;
-  border-radius: 7px;
-  background: #fff;
-  color: #414458;
-  padding: 8px 9px;
-  font: 600 11px system-ui;
-  text-transform: capitalize;
+.report-period .calendar-picker-trigger {
+  padding: 7px 9px;
+  font-size: 12px;
 }
 .report-basis {
   color: #8f93a4;
@@ -1410,6 +1446,12 @@ select:focus-visible {
   .plan-row {
     gap: 6px;
     padding: 10px 8px;
+  }
+  .plan-edit-form {
+    grid-template-columns: 1fr;
+  }
+  .plan-edit-actions {
+    grid-column: auto;
   }
   .text-button {
     padding: 6px 4px;

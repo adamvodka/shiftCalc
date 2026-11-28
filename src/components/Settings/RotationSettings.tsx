@@ -54,6 +54,10 @@ export function RotationSettings({ schedule, onChange }: Props) {
   const [startDate, setStartDate] = useState(localDateString())
   const [endDate, setEndDate] = useState(localDateString())
   const [error, setError] = useState('')
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(null)
+  const [editRotationId, setEditRotationId] = useState('')
+  const [editStartDate, setEditStartDate] = useState('')
+  const [editEndDate, setEditEndDate] = useState('')
   const selectedRotation = schedule.rotations.find(
     (rotation) => rotation.id === rotationId,
   )
@@ -119,6 +123,48 @@ export function RotationSettings({ schedule, onChange }: Props) {
     )
       return
     onChange({ ...schedule, plans: schedule.plans.filter((item) => item.id !== plan.id) })
+    if (editingPlanId === plan.id) setEditingPlanId(null)
+  }
+
+  function beginEditPlan(plan: RotationPlan) {
+    setEditingPlanId(plan.id)
+    setEditRotationId(plan.rotationId)
+    setEditStartDate(plan.startDate)
+    setEditEndDate(plan.endDate)
+    setError('')
+  }
+
+  function savePlanEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (
+      !editingPlanId ||
+      !schedule.rotations.some((rotation) => rotation.id === editRotationId) ||
+      !editStartDate ||
+      !editEndDate ||
+      editStartDate > editEndDate
+    ) {
+      setError('Sprawdź wybraną rotację i zakres dat.')
+      return
+    }
+    const candidate = {
+      id: editingPlanId,
+      rotationId: editRotationId,
+      startDate: editStartDate,
+      endDate: editEndDate,
+    }
+    const otherPlans = schedule.plans.filter((plan) => plan.id !== editingPlanId)
+    if (hasPlanConflict(otherPlans, candidate)) {
+      setError('Ten zakres nachodzi na inną rotację. Wybierz wolny zakres dat.')
+      return
+    }
+    onChange({
+      ...schedule,
+      plans: [...otherPlans, candidate].sort((a, b) =>
+        a.startDate.localeCompare(b.startDate),
+      ),
+    })
+    setEditingPlanId(null)
+    setError('')
   }
 
   function removeRotation(rotation: Rotation) {
@@ -367,22 +413,76 @@ export function RotationSettings({ schedule, onChange }: Props) {
         <div className="assigned-plans">
           <h3>Aktywne zakresy</h3>
           {schedule.plans.map((plan) => (
-            <div className="plan-row" key={plan.id}>
-              <span>
-                <strong>
-                  {schedule.rotations.find((rotation) => rotation.id === plan.rotationId)
-                    ?.name ?? 'Usunięta rotacja'}
-                </strong>
-                <small>
-                  {plan.startDate} — {plan.endDate}
-                </small>
-              </span>
-              <button
-                className="text-button danger-text"
-                onClick={() => removePlan(plan)}
-              >
-                Usuń zakres
-              </button>
+            <div className="assigned-plan" key={plan.id}>
+              <div className="plan-row">
+                <span>
+                  <strong>
+                    {schedule.rotations.find(
+                      (rotation) => rotation.id === plan.rotationId,
+                    )?.name ?? 'Usunięta rotacja'}
+                  </strong>
+                  <small>
+                    {plan.startDate} — {plan.endDate}
+                  </small>
+                </span>
+                <div className="plan-actions">
+                  <button className="text-button" onClick={() => beginEditPlan(plan)}>
+                    Edytuj
+                  </button>
+                  <button
+                    className="text-button danger-text"
+                    onClick={() => removePlan(plan)}
+                  >
+                    Usuń zakres
+                  </button>
+                </div>
+              </div>
+              {editingPlanId === plan.id && (
+                <form className="plan-edit-form" onSubmit={savePlanEdit}>
+                  <label>
+                    Rotacja
+                    <select
+                      value={editRotationId}
+                      onChange={(event) => setEditRotationId(event.target.value)}
+                    >
+                      {schedule.rotations.map((rotation) => (
+                        <option value={rotation.id} key={rotation.id}>
+                          {rotation.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Od
+                    <input
+                      type="date"
+                      value={editStartDate}
+                      onChange={(event) => setEditStartDate(event.target.value)}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Do
+                    <input
+                      type="date"
+                      value={editEndDate}
+                      min={editStartDate}
+                      onChange={(event) => setEditEndDate(event.target.value)}
+                      required
+                    />
+                  </label>
+                  <div className="plan-edit-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => setEditingPlanId(null)}
+                    >
+                      Anuluj
+                    </button>
+                    <button className="primary-button">Zapisz zakres</button>
+                  </div>
+                </form>
+              )}
             </div>
           ))}
         </div>

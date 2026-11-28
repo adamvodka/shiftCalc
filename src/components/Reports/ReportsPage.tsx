@@ -1,7 +1,10 @@
 import type { MonthlyReport } from '../../features/reports/monthlyReport'
 import { getShiftDurationHours } from '../../features/schedule/scheduleEngine'
 import type { Holiday, ScheduledShift } from '../../types/schedule'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+import { CalendarPicker } from '../Calendar/CalendarPicker'
 
 interface Props {
   month: Date
@@ -48,36 +51,21 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
                 onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))
               }
             >
-              ‹
+              <Icon icon={ChevronLeft} size={18} />
             </Button>
-            <select
-              aria-label="Miesiąc raportu"
+            <CalendarPicker
+              label="Miesiąc raportu"
               value={month.getMonth()}
-              onChange={(event) =>
-                onMonthChange(
-                  new Date(month.getFullYear(), Number(event.target.value), 1),
-                )
-              }
-            >
-              {monthNames.map((name, index) => (
-                <option value={index} key={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Rok raportu"
+              options={monthNames.map((label, value) => ({ label, value }))}
+              onChange={(value) => onMonthChange(new Date(month.getFullYear(), value, 1))}
+            />
+            <CalendarPicker
+              label="Rok raportu"
+              className="year-select"
               value={month.getFullYear()}
-              onChange={(event) =>
-                onMonthChange(new Date(Number(event.target.value), month.getMonth(), 1))
-              }
-            >
-              {years.map((year) => (
-                <option value={year} key={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
+              options={years.map((year) => ({ label: String(year), value: year }))}
+              onChange={(value) => onMonthChange(new Date(value, month.getMonth(), 1))}
+            />
             <Button
               variant="icon"
               className="arrow"
@@ -86,7 +74,7 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
                 onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))
               }
             >
-              ›
+              <Icon icon={ChevronRight} size={18} />
             </Button>
           </div>
           <span className="report-basis">Pełny etat · okres 1. do końca miesiąca</span>
