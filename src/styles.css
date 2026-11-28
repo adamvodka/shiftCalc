@@ -405,7 +405,12 @@ select:focus-visible {
   flex: 0 0 auto;
 }
 .add-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   white-space: nowrap;
+  line-height: 1;
 }
 .calendar-add-options {
   position: absolute;
