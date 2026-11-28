@@ -255,6 +255,7 @@ export function App() {
               holidays={activeHolidays}
               onMonthChange={setMonth}
               selectionStart={rotationStart}
+              swipeDisabled={calendarAction !== null}
               onDaySelect={handleCalendarDaySelect}
             />
           </>

@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import type { CSSProperties } from 'react'
+import { useMemo, useRef } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CalendarDayCell } from './CalendarDayCell'
 import { CalendarPicker } from './CalendarPicker'
@@ -15,6 +15,7 @@ interface Props {
   onMonthChange: (month: Date) => void
   onDaySelect: (date: string) => void
   selectionStart?: string | null
+  swipeDisabled?: boolean
 }
 
 const weekdays = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz']
@@ -31,7 +32,10 @@ export function Calendar({
   onMonthChange,
   onDaySelect,
   selectionStart,
+  swipeDisabled = false,
 }: Props) {
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const suppressSwipeClick = useRef(false)
   const days = useMemo(() => {
     const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7
     const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
@@ -45,6 +49,28 @@ export function Calendar({
   const todayKey = keyFor(new Date())
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: 51 }, (_, index) => currentYear - 20 + index)
+
+  function startSwipe(event: ReactPointerEvent<HTMLDivElement>) {
+    suppressSwipeClick.current = false
+    if (swipeDisabled || event.pointerType === 'mouse' || !event.isPrimary) {
+      swipeStart.current = null
+      return
+    }
+    swipeStart.current = { x: event.clientX, y: event.clientY }
+  }
+
+  function finishSwipe(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start || swipeDisabled) return
+    const deltaX = event.clientX - start.x
+    const deltaY = event.clientY - start.y
+    if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return
+    suppressSwipeClick.current = true
+    onMonthChange(
+      new Date(month.getFullYear(), month.getMonth() + (deltaX < 0 ? 1 : -1), 1),
+    )
+  }
 
   return (
     <section className="calendar-card">
@@ -101,6 +127,17 @@ export function Calendar({
       <div
         className="calendar-grid"
         style={{ '--calendar-weeks': days.length / 7 } as CSSProperties}
+        onPointerDown={startSwipe}
+        onPointerUp={finishSwipe}
+        onPointerCancel={() => {
+          swipeStart.current = null
+        }}
+        onClickCapture={(event) => {
+          if (!suppressSwipeClick.current) return
+          event.preventDefault()
+          event.stopPropagation()
+          suppressSwipeClick.current = false
+        }}
       >
         {weekdays.map((day) => (
           <div className="weekday" key={day}>

@@ -513,6 +513,7 @@ select:focus-visible {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: 34px repeat(var(--calendar-weeks, 5), minmax(0, 1fr));
   height: clamp(330px, calc(100vh - 350px), 650px);
+  touch-action: pan-y;
   border-top: 1px solid #eff0f4;
   border-left: 1px solid #eff0f4;
 }
