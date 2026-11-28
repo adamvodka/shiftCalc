@@ -1,4 +1,6 @@
 import { Button } from '../ui/Button'
+import { CircleArrowDown } from 'lucide-react'
+import { Icon } from '../ui/Icon'
 import type { ScheduledShift } from '../../types/schedule'
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
   isToday: boolean
   isSelectionStart?: boolean
   holiday?: string
+  isCompensatoryDay?: boolean
   shift?: ScheduledShift
   onSelect: (date: string) => void
 }
@@ -19,6 +22,7 @@ export function CalendarDayCell({
   isToday,
   isSelectionStart = false,
   holiday,
+  isCompensatoryDay = false,
   shift,
   onSelect,
 }: Props) {
@@ -37,18 +41,39 @@ export function CalendarDayCell({
       variant="day"
       className={className}
       type="button"
-      aria-label={`${date}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}`}
+      aria-label={`${date}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}${isCompensatoryDay ? ', Wysadka' : ''}`}
       onClick={() => onSelect(date)}
     >
-      <span className="date-number">{dayNumber}</span>
+      <span className="date-header">
+        <span className="date-number">{dayNumber}</span>
+        {holiday && (
+          <span
+            className="holiday-indicator"
+            title={holiday}
+            aria-label={`Święto: ${holiday}`}
+          />
+        )}
+        {isCompensatoryDay && (
+          <span
+            className="compensatory-indicator"
+            title="Wysadka"
+            role="img"
+            aria-label="Wysadka"
+          >
+            <Icon icon={CircleArrowDown} size={14} />
+          </span>
+        )}
+      </span>
       <span className="day-cell-content">
-        {holiday && <span className="holiday-name">{holiday}</span>}
         {shift && (
           <span
             className={`event ${shift.source}`}
             style={{ borderLeftColor: shift.color, backgroundColor: `${shift.color}1f` }}
           >
             <span className="event-name">{shift.name}</span>
+            <span className="event-mobile-label">
+              {shift.kind === 'day' ? 'Dzień' : shift.kind === 'night' ? 'Noc' : 'Zmiana'}
+            </span>
             <span className="event-time">
               {shift.startTime}–{shift.endTime}
             </span>

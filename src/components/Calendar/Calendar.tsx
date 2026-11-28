@@ -119,6 +119,7 @@ export function Calendar({
               inCurrentMonth={inCurrentMonth}
               isToday={key === todayKey}
               isSelectionStart={key === selectionStart}
+              isCompensatoryDay={schedule.compensatoryDays.includes(key)}
               holiday={holiday}
               shift={shift}
               onSelect={onDaySelect}

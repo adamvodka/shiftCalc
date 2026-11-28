@@ -48,6 +48,7 @@ const state: ScheduleState = {
     },
   ],
   overrides: [],
+  compensatoryDays: [],
 }
 
 describe('schedule engine', () => {

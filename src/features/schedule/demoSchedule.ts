@@ -26,5 +26,6 @@ export function createDemoSchedule(): ScheduleState {
     rotations: [],
     plans: [],
     overrides: [],
+    compensatoryDays: [],
   }
 }

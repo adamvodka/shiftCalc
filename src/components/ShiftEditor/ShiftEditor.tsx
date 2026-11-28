@@ -5,18 +5,22 @@ import { Button } from '../ui/Button'
 
 interface Props {
   date: string
+  holiday?: string
   shiftId: string
+  isCompensatoryDay: boolean
   hasOverride: boolean
   canRestoreRotation: boolean
   definitions: ShiftDefinition[]
-  onSave: (date: string, shiftId: string | null) => void
+  onSave: (date: string, shiftId: string | null, isCompensatoryDay: boolean) => void
   onReset: (date: string) => void
   onClose: () => void
 }
 
 export function ShiftEditor({
   date,
+  holiday,
   shiftId,
+  isCompensatoryDay,
   hasOverride,
   canRestoreRotation,
   definitions,
@@ -25,10 +29,11 @@ export function ShiftEditor({
   onClose,
 }: Props) {
   const [selectedShiftId, setSelectedShiftId] = useState(shiftId)
+  const [compensatoryDay, setCompensatoryDay] = useState(isCompensatoryDay)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    onSave(date, selectedShiftId || null)
+    onSave(date, selectedShiftId || null, compensatoryDay)
   }
 
   const formattedDate = new Intl.DateTimeFormat('pl-PL', {
@@ -56,6 +61,12 @@ export function ShiftEditor({
         </Button>
         <div className="eyebrow">EDYCJA GRAFIKU</div>
         <h2>{formattedDate}</h2>
+        {holiday && (
+          <p className="shift-dialog-holiday">
+            <span aria-hidden="true" />
+            {holiday}
+          </p>
+        )}
         <label>
           Służba
           <select
@@ -69,6 +80,19 @@ export function ShiftEditor({
               </option>
             ))}
           </select>
+        </label>
+        <label className="compensatory-toggle">
+          <input
+            type="checkbox"
+            checked={compensatoryDay}
+            onChange={(event) => setCompensatoryDay(event.target.checked)}
+          />
+          <span>
+            <strong>Wysadka</strong>
+            <small>
+              Oznaczenie dnia odbioru nadgodzin; na razie nie zmienia raportu godzin.
+            </small>
+          </span>
         </label>
         <div className="dialog-actions">
           {hasOverride && (

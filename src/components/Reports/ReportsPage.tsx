@@ -10,6 +10,7 @@ interface Props {
   month: Date
   onMonthChange: (month: Date) => void
   report: MonthlyReport
+  compensatoryDays: number
   shifts: ScheduledShift[]
   holidays: Holiday[]
 }
@@ -18,7 +19,14 @@ const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('pl-PL', { month: 'long' }).format(new Date(2020, index, 1)),
 )
 
-export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: Props) {
+export function ReportsPage({
+  month,
+  onMonthChange,
+  report,
+  compensatoryDays,
+  shifts,
+  holidays,
+}: Props) {
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: 51 }, (_, index) => currentYear - 20 + index)
   const shiftsByDate = new Map(shifts.map((shift) => [shift.date, shift]))
@@ -99,6 +107,13 @@ export function ReportsPage({ month, onMonthChange, report, shifts, holidays }: 
               {report.plannedDifference} h
             </strong>
             <small>plan minus wymiar</small>
+          </article>
+          <article className="report-metric compensatory-metric">
+            <span>Wysadki</span>
+            <strong>
+              {compensatoryDays} {compensatoryDays === 1 ? 'dzień' : 'dni'}
+            </strong>
+            <small>oznaczone w tym miesiącu · bez wpływu na godziny</small>
           </article>
         </div>
         <p className="report-note">

@@ -539,8 +539,13 @@ select:focus-visible {
 }
 .day-cell-content {
   display: block;
-  padding-top: 19px;
   min-width: 0;
+}
+.date-header {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 5px;
 }
 .day-cell:hover {
   background: #fafaff;
@@ -556,9 +561,6 @@ select:focus-visible {
   background-color: #fffafa;
 }
 .date-number {
-  position: absolute;
-  top: 7px;
-  left: 9px;
   display: grid;
   place-items: center;
   width: 20px;
@@ -567,6 +569,24 @@ select:focus-visible {
   color: #73778a;
   line-height: 1.5;
   text-align: center;
+}
+.holiday-indicator {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #e97878;
+  box-shadow: 0 0 0 2px #e978781f;
+}
+.compensatory-indicator {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff3df;
+  color: #ad7837;
 }
 .muted-day .date-number {
   color: #c5c7d0;
@@ -600,20 +620,15 @@ select:focus-visible {
 .event-name {
   font-weight: 650;
 }
+.event-mobile-label {
+  display: none;
+}
 .event-time {
   color: #65697b;
   font-size: 8px;
 }
 .event.rotation {
   box-shadow: inset 0 0 0 1px #00000008;
-}
-.holiday-name {
-  font-size: 8px;
-  color: #df7776;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  margin-top: 4px;
 }
 .calendar-footer {
   display: flex;
@@ -681,6 +696,23 @@ select:focus-visible {
   font-size: 22px;
   margin: 8px 0 20px;
 }
+.shift-dialog-holiday {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -12px 0 16px;
+  color: #cf6b6c;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.shift-dialog-holiday span {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #e97878;
+}
 .shift-dialog label {
   font-size: 11px;
   color: #777b8d;
@@ -698,6 +730,39 @@ select:focus-visible {
   color: #33364a;
   font: 12px system-ui;
   background: #fff;
+}
+.shift-dialog .compensatory-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 16px 0 10px;
+  padding: 11px;
+  border: 1px solid #eee5d7;
+  border-radius: 9px;
+  background: #fffaf2;
+  cursor: pointer;
+}
+.shift-dialog .compensatory-toggle input {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: #bd8542;
+}
+.compensatory-toggle span {
+  display: grid;
+  gap: 3px;
+}
+.compensatory-toggle strong {
+  color: #815e31;
+  font-size: 11px;
+}
+.compensatory-toggle small {
+  color: #9b896e;
+  font-size: 9px;
+  line-height: 1.45;
 }
 .dialog-close {
   position: absolute;
@@ -1292,7 +1357,7 @@ select:focus-visible {
 }
 .report-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   padding-top: 16px;
 }
@@ -1321,6 +1386,13 @@ select:focus-visible {
 .primary-metric {
   background: #f7f6ff;
   border-color: #e9e7ff;
+}
+.compensatory-metric {
+  background: #fffaf2;
+  border-color: #f1e7d8;
+}
+.compensatory-metric strong {
+  color: #946a35;
 }
 .positive-metric strong {
   color: #b06a3d;
@@ -1547,11 +1619,12 @@ select:focus-visible {
   }
   .date-number {
     font-size: 9px;
-    top: 4px;
-    left: 4px;
-    right: auto;
     width: 17px;
     height: 17px;
+  }
+  .date-header {
+    height: 18px;
+    gap: 3px;
   }
   .today-cell .date-number {
     font-weight: 700;
@@ -1563,13 +1636,15 @@ select:focus-visible {
     gap: 0;
   }
   .event-name {
+    display: none;
+  }
+  .event-mobile-label {
+    display: block;
     font-size: 7px;
+    font-weight: 700;
   }
   .event-time {
     display: none;
-  }
-  .holiday-name {
-    font-size: 7px;
   }
   .calendar-footer {
     display: block;

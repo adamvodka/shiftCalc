@@ -35,12 +35,14 @@ export interface ScheduleState {
   rotations: Rotation[]
   plans: RotationPlan[]
   overrides: ScheduleOverride[]
+  compensatoryDays: string[]
 }
 
 export interface ScheduledShift {
   date: string
   shiftId: string
   name: string
+  kind: ShiftKind
   startTime: string
   endTime: string
   color: string

@@ -17,6 +17,7 @@ describe('monthly report', () => {
         date: '2026-12-24',
         shiftId: 'night',
         name: 'Nocna',
+        kind: 'night',
         startTime: '19:00',
         endTime: '07:00',
         color: '#5384c8',

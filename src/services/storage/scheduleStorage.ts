@@ -31,7 +31,14 @@ export function loadSchedule(fallback: ScheduleState): ScheduleState {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
       const parsed = JSON.parse(stored) as ScheduleState
-      if (parsed.version === 2) return removeSeededDemoOverrides(parsed)
+      if (parsed.version === 2) {
+        return removeSeededDemoOverrides({
+          ...parsed,
+          compensatoryDays: Array.isArray(parsed.compensatoryDays)
+            ? parsed.compensatoryDays.filter((date) => typeof date === 'string')
+            : [],
+        })
+      }
     }
 
     const legacy = localStorage.getItem(LEGACY_KEY)

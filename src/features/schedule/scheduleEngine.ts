@@ -26,6 +26,7 @@ function shiftForDefinition(
     date,
     shiftId: definition.id,
     name: definition.name,
+    kind: definition.kind,
     startTime: definition.startTime,
     endTime: definition.endTime,
     color: definition.color,

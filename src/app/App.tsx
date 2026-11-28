@@ -76,7 +76,17 @@ export function App() {
       ),
     [month, monthShifts, activeHolidays],
   )
+  const monthPrefix = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`
+  const compensatoryDaysThisMonth = schedule.compensatoryDays.filter((date) =>
+    date.startsWith(monthPrefix),
+  ).length
   const selectedShift = selectedDate ? resolveDay(schedule, selectedDate) : undefined
+  const selectedIsCompensatoryDay = selectedDate
+    ? schedule.compensatoryDays.includes(selectedDate)
+    : false
+  const selectedHoliday = selectedDate
+    ? activeHolidays.find((holiday) => holiday.date === selectedDate)?.name
+    : undefined
   const hasOverride = selectedDate
     ? schedule.overrides.some((override) => override.date === selectedDate)
     : false
@@ -134,10 +144,17 @@ export function App() {
     setCalendarAction('rotation')
   }
 
-  function saveOverride(date: string, shiftId: string | null) {
+  function saveOverride(
+    date: string,
+    shiftId: string | null,
+    isCompensatoryDay: boolean,
+  ) {
     setSchedule((current) => ({
       ...current,
       overrides: setOverride(current.overrides, date, shiftId),
+      compensatoryDays: isCompensatoryDay
+        ? [...new Set([...current.compensatoryDays, date])].sort()
+        : current.compensatoryDays.filter((item) => item !== date),
     }))
     setSelectedDate(null)
   }
@@ -246,6 +263,7 @@ export function App() {
             month={month}
             onMonthChange={setMonth}
             report={report}
+            compensatoryDays={compensatoryDaysThisMonth}
             shifts={monthShifts}
             holidays={activeHolidays}
           />
@@ -255,7 +273,9 @@ export function App() {
         {selectedDate && (
           <ShiftEditor
             date={selectedDate}
+            holiday={selectedHoliday}
             shiftId={selectedShift?.shiftId ?? ''}
+            isCompensatoryDay={selectedIsCompensatoryDay}
             hasOverride={hasOverride}
             canRestoreRotation={canRestoreRotation}
             definitions={schedule.shiftDefinitions}
