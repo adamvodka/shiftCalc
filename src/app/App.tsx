@@ -6,6 +6,7 @@ import { Sidebar } from '../components/Navigation/Sidebar'
 import { TopBar } from '../components/Navigation/TopBar'
 import { ShiftEditor } from '../components/ShiftEditor/ShiftEditor'
 import { CalendarAddMenu } from '../components/Calendar/CalendarAddMenu'
+import { CalendarShareAction } from '../components/Calendar/CalendarShareAction'
 import {
   getStatutoryPolishHolidays,
   loadPolishHolidays,
@@ -20,11 +21,85 @@ import {
 import { loadSchedule, saveSchedule } from '../services/storage/scheduleStorage'
 import { createMonthlyReport } from '../features/reports/monthlyReport'
 import type { ScheduleState } from '../types/schedule'
+import {
+  parseCalendarShareHash,
+  type SharedCalendarSnapshot,
+} from '../features/sharing/calendarShare'
+import { SharedCalendarPage } from '../components/Calendar/SharedCalendarPage'
 
 type Page = 'calendar' | 'reports' | 'settings'
 type CalendarAction = 'shift' | 'rotation' | null
+type ShareRoute =
+  | { status: 'personal' }
+  | { status: 'loading' }
+  | { status: 'invalid'; message: string }
+  | { status: 'shared'; snapshot: SharedCalendarSnapshot }
 
 export function App() {
+  const [route, setRoute] = useState<ShareRoute>(() =>
+    window.location.hash.startsWith('#share=')
+      ? { status: 'loading' }
+      : { status: 'personal' },
+  )
+
+  useEffect(() => {
+    let currentRequest = 0
+    const loadShare = () => {
+      const hash = window.location.hash
+      if (!hash.startsWith('#share=')) {
+        setRoute({ status: 'personal' })
+        return
+      }
+      if (hash.length > 100_000) {
+        setRoute({ status: 'invalid', message: 'Link kalendarza jest zbyt długi.' })
+        return
+      }
+      const requestId = ++currentRequest
+      setRoute({ status: 'loading' })
+      parseCalendarShareHash(hash)
+        .then((snapshot) => {
+          if (requestId === currentRequest && snapshot)
+            setRoute({ status: 'shared', snapshot })
+          else if (requestId === currentRequest)
+            setRoute({
+              status: 'invalid',
+              message: 'Link nie zawiera podglądu kalendarza.',
+            })
+        })
+        .catch((error: unknown) => {
+          if (requestId === currentRequest) {
+            setRoute({
+              status: 'invalid',
+              message:
+                error instanceof Error ? error.message : 'Nie udało się otworzyć linku.',
+            })
+          }
+        })
+    }
+    window.addEventListener('hashchange', loadShare)
+    loadShare()
+    return () => window.removeEventListener('hashchange', loadShare)
+  }, [])
+
+  if (route.status === 'loading') {
+    return (
+      <main className="shared-link-message">Otwieranie udostępnionego kalendarza…</main>
+    )
+  }
+  if (route.status === 'invalid') {
+    return (
+      <main className="shared-link-message">
+        <h1>Nie można otworzyć kalendarza</h1>
+        <p>{route.message}</p>
+        <a href={import.meta.env.BASE_URL}>Przejdź do ShiftCalc</a>
+      </main>
+    )
+  }
+  if (route.status === 'shared') return <SharedCalendarPage snapshot={route.snapshot} />
+  return <PersonalApp />
+}
+
+function PersonalApp() {
   const [month, setMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   )
@@ -194,14 +269,17 @@ export function App() {
                 <h1>Kalendarz</h1>
                 <p>Planuj służby i miej wszystko pod kontrolą.</p>
               </div>
-              <CalendarAddMenu
-                canAddRotation={schedule.rotations.length > 0}
-                onAddShift={() => {
-                  setRotationStart(null)
-                  setCalendarAction('shift')
-                }}
-                onAddRotation={beginRotationPlacement}
-              />
+              <div className="calendar-heading-actions">
+                <CalendarShareAction schedule={schedule} />
+                <CalendarAddMenu
+                  canAddRotation={schedule.rotations.length > 0}
+                  onAddShift={() => {
+                    setRotationStart(null)
+                    setCalendarAction('shift')
+                  }}
+                  onAddRotation={beginRotationPlacement}
+                />
+              </div>
             </section>
             {calendarAction && (
               <section className="calendar-action-panel" aria-live="polite">

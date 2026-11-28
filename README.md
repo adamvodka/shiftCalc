@@ -34,6 +34,19 @@ npm run preview   # podgląd katalogu dist
 
 W `Ustawienia → Zmiany` można definiować nazwę, kolor i godziny własnych służb. W `Ustawienia → Rotacje` buduje się cykl z tych służb i dni wolnych, a następnie przypisuje go do zakresu dat. Dzień wolny przesuwa cykl, ale nie tworzy oznaczenia w kalendarzu. Ręczne zmiany dnia nadpisują rotację; można je usunąć, by wrócić do wyliczenia cyklu.
 
+W `Ustawienia → Dane i kopie` można pobrać plik JSON albo wskazać plik do przywrócenia. Import najpierw pokazuje zawartość kopii i wymaga osobnego potwierdzenia. Opcjonalna integracja Google Drive zapisuje jeden widoczny plik `ShiftCalc-backup.json` dopiero po kliknięciu użytkownika; ShiftCalc nie ma własnych kont.
+
+Żeby włączyć Google Drive:
+
+1. W Google Cloud utwórz projekt, włącz Google Drive API i utwórz klienta OAuth typu **Web application**.
+2. Dodaj origin aplikacji do autoryzowanych originów JavaScript, na przykład `http://localhost:5173` oraz produkcyjny origin GitHub Pages.
+3. W ekranie zgody skonfiguruj aplikację i dodaj swoje konto Google jako testowego użytkownika, jeśli projekt pozostaje w trybie testowym.
+4. Skopiuj klient ID do lokalnego `.env` (możesz zacząć od `.env.example`) jako `VITE_GOOGLE_CLIENT_ID` i ustaw tę samą wartość jako zmienną repozytorium GitHub `VITE_GOOGLE_CLIENT_ID` (Settings → Secrets and variables → Actions → Variables). Client ID jest publiczną konfiguracją OAuth, nie sekretem.
+
+W przeglądarce przechowywany jest wyłącznie krótkotrwały token dostępu podczas żądania; nie zapisujemy tokenu odświeżającego ani hasła Google. Zakres Drive jest ograniczony do plików utworzonych lub wskazanych aplikacji (`drive.file`). Produkcyjna aplikacja Google może wymagać przejścia procesu weryfikacji Google.
+
+Przycisk `Udostępnij` w kalendarzu tworzy link tylko do odczytu z migawką wybranego zakresu. Link zawiera służby i święta, nie zawiera raportów, ustawień ani Wysadek. Migawka jest zakodowana w fragmencie URL, nie jest wysyłana do serwera GitHub Pages, ale każda osoba mająca link może ją odczytać. Link nie aktualizuje się po zmianie grafiku i nie można go zdalnie unieważnić — po zmianie danych należy utworzyć nowy.
+
 Reguła silnika: służba należy do miesiąca rozpoczęcia. Logika i testy znajdują się w `src/features/schedule/scheduleEngine.ts` oraz `scheduleEngine.test.ts`.
 
 Raporty pokazują grafik planowany, pełny etat i miesięczny okres rozliczeniowy. Cała nocna służba rozpoczęta w święto jest przypisywana do tego świątecznego dnia; godziny nie są dzielone o północy. Różnica od normy jest na razie różnicą planu, nie ewidencją nadgodzin.

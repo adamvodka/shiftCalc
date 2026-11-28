@@ -8,11 +8,12 @@ interface Props {
   dayNumber: number
   inCurrentMonth: boolean
   isToday: boolean
+  outsideRange?: boolean
   isSelectionStart?: boolean
   holiday?: string
   isCompensatoryDay?: boolean
   shift?: ScheduledShift
-  onSelect: (date: string) => void
+  onSelect?: (date: string) => void
 }
 
 export function CalendarDayCell({
@@ -20,6 +21,7 @@ export function CalendarDayCell({
   dayNumber,
   inCurrentMonth,
   isToday,
+  outsideRange = false,
   isSelectionStart = false,
   holiday,
   isCompensatoryDay = false,
@@ -28,7 +30,7 @@ export function CalendarDayCell({
 }: Props) {
   const className = [
     'day-cell',
-    !inCurrentMonth && 'muted-day',
+    (!inCurrentMonth || outsideRange) && 'muted-day',
     isToday && 'today-cell',
     isSelectionStart && 'range-start-cell',
     holiday && 'holiday-cell',
@@ -42,7 +44,7 @@ export function CalendarDayCell({
       className={className}
       type="button"
       aria-label={`${date}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}${isCompensatoryDay ? ', Wysadka' : ''}`}
-      onClick={() => onSelect(date)}
+      onClick={onSelect ? () => onSelect(date) : undefined}
     >
       <span className="date-header">
         <span className="date-number">{dayNumber}</span>

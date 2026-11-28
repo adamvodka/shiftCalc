@@ -1,0 +1,152 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Share2, Copy, Check } from 'lucide-react'
+import type { ScheduleState } from '../../types/schedule'
+import { DatePicker } from '../ui/DatePicker'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+import { createCalendarShareUrl } from '../../features/sharing/calendarShare'
+
+interface Props {
+  schedule: ScheduleState
+}
+
+function localDate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+function addDays(date: Date, count: number) {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  result.setDate(result.getDate() + count)
+  return result
+}
+
+export function CalendarShareAction({ schedule }: Props) {
+  const [open, setOpen] = useState(false)
+  const [from, setFrom] = useState(() => localDate(new Date()))
+  const [to, setTo] = useState(() => localDate(addDays(new Date(), 90)))
+  const [link, setLink] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function generate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      setLink(await createCalendarShareUrl(schedule, from, to))
+      setCopied(false)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Nie udało się utworzyć linku.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+    } catch {
+      setError('Nie udało się skopiować linku. Zaznacz go i skopiuj ręcznie.')
+    }
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="secondary"
+        className="share-calendar-button"
+        onClick={() => {
+          setOpen(true)
+          setError('')
+        }}
+      >
+        <Icon icon={Share2} size={16} /> Udostępnij
+      </Button>
+      {open && (
+        <div className="dialog-backdrop share-backdrop" onClick={() => setOpen(false)}>
+          <section
+            className="share-calendar-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="share-calendar-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Button
+              type="button"
+              variant="icon"
+              className="dialog-close"
+              aria-label="Zamknij"
+              onClick={() => setOpen(false)}
+            >
+              ×
+            </Button>
+            <div className="eyebrow">TYLKO DO ODCZYTU</div>
+            <h2 id="share-calendar-title">Udostępnij kalendarz</h2>
+            <p className="share-description">
+              Wybierz zakres. Link pokaże wyłącznie dni, służby i święta — bez raportów,
+              ustawień i oznaczeń Wysadek.
+            </p>
+            <form className="share-range-form" onSubmit={generate}>
+              <label>
+                Od
+                <DatePicker
+                  label="Początek udostępnianego zakresu"
+                  value={from}
+                  onChange={setFrom}
+                />
+              </label>
+              <label>
+                Do
+                <DatePicker
+                  label="Koniec udostępnianego zakresu"
+                  value={to}
+                  min={from}
+                  onChange={setTo}
+                />
+              </label>
+              <p className="share-warning">
+                Każdy, kto otrzyma link, będzie mógł zobaczyć ten grafik. Link zawiera
+                migawkę i nie aktualizuje się po zmianach.
+              </p>
+              <Button
+                type="submit"
+                variant="primary"
+                className="primary-button"
+                disabled={busy}
+              >
+                {busy ? 'Tworzenie linku…' : 'Utwórz link'}
+              </Button>
+            </form>
+            {link && (
+              <div className="share-link-result">
+                <input
+                  aria-label="Link do udostępnionego kalendarza"
+                  readOnly
+                  value={link}
+                />
+                <Button
+                  type="button"
+                  variant="primary"
+                  className="primary-button"
+                  onClick={() => void copyLink()}
+                >
+                  <Icon icon={copied ? Check : Copy} size={15} />
+                  {copied ? 'Skopiowano' : 'Kopiuj link'}
+                </Button>
+              </div>
+            )}
+            {error && (
+              <p className="form-message error-message" role="alert">
+                {error}
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+    </>
+  )
+}

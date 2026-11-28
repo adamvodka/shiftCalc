@@ -13,9 +13,14 @@ interface Props {
   schedule: ScheduleState
   holidays: Holiday[]
   onMonthChange: (month: Date) => void
-  onDaySelect: (date: string) => void
+  onDaySelect?: (date: string) => void
   selectionStart?: string | null
   swipeDisabled?: boolean
+  readOnly?: boolean
+  minMonth?: Date
+  maxMonth?: Date
+  rangeStart?: string
+  rangeEnd?: string
 }
 
 const weekdays = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz']
@@ -33,6 +38,11 @@ export function Calendar({
   onDaySelect,
   selectionStart,
   swipeDisabled = false,
+  readOnly = false,
+  minMonth,
+  maxMonth,
+  rangeStart,
+  rangeEnd,
 }: Props) {
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const suppressSwipeClick = useRef(false)
@@ -49,6 +59,11 @@ export function Calendar({
   const todayKey = keyFor(new Date())
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: 51 }, (_, index) => currentYear - 20 + index)
+  const monthIndex = month.getFullYear() * 12 + month.getMonth()
+  const canGoPrevious =
+    !minMonth || monthIndex > minMonth.getFullYear() * 12 + minMonth.getMonth()
+  const canGoNext =
+    !maxMonth || monthIndex < maxMonth.getFullYear() * 12 + maxMonth.getMonth()
 
   function startSwipe(event: ReactPointerEvent<HTMLDivElement>) {
     suppressSwipeClick.current = false
@@ -66,6 +81,7 @@ export function Calendar({
     const deltaX = event.clientX - start.x
     const deltaY = event.clientY - start.y
     if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return
+    if ((deltaX > 0 && !canGoPrevious) || (deltaX < 0 && !canGoNext)) return
     suppressSwipeClick.current = true
     onMonthChange(
       new Date(month.getFullYear(), month.getMonth() + (deltaX < 0 ? 1 : -1), 1),
@@ -73,56 +89,72 @@ export function Calendar({
   }
 
   return (
-    <section className="calendar-card">
+    <section className={`calendar-card${readOnly ? ' read-only-calendar' : ''}`}>
       <div className="calendar-toolbar">
         <div className="calendar-toolbar-left">
           <Button
             variant="icon"
             className="arrow"
             aria-label="Poprzedni miesiąc"
+            disabled={!canGoPrevious}
             onClick={() =>
               onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))
             }
           >
             <Icon icon={ChevronLeft} size={19} />
           </Button>
-          <div className="month-switch">
-            <CalendarPicker
-              label="Miesiąc"
-              value={month.getMonth()}
-              options={monthNames.map((label, value) => ({ label, value }))}
-              onChange={(value) => onMonthChange(new Date(month.getFullYear(), value, 1))}
-            />
-          </div>
+          {readOnly ? (
+            <strong className="shared-month-label">
+              {monthNames[month.getMonth()]} {month.getFullYear()}
+            </strong>
+          ) : (
+            <div className="month-switch">
+              <CalendarPicker
+                label="Miesiąc"
+                value={month.getMonth()}
+                options={monthNames.map((label, value) => ({ label, value }))}
+                onChange={(value) =>
+                  onMonthChange(new Date(month.getFullYear(), value, 1))
+                }
+              />
+            </div>
+          )}
           <Button
             variant="icon"
             className="arrow"
             aria-label="Następny miesiąc"
+            disabled={!canGoNext}
             onClick={() =>
               onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))
             }
           >
             <Icon icon={ChevronRight} size={19} />
           </Button>
-          <Button
-            variant="secondary"
-            className="today-button"
-            onClick={() =>
-              onMonthChange(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
-            }
-          >
-            Dzisiaj
-          </Button>
+          {!readOnly && (
+            <Button
+              variant="secondary"
+              className="today-button"
+              onClick={() =>
+                onMonthChange(
+                  new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+                )
+              }
+            >
+              Dzisiaj
+            </Button>
+          )}
         </div>
-        <div className="calendar-toolbar-right">
-          <CalendarPicker
-            label="Rok"
-            className="year-select"
-            value={month.getFullYear()}
-            options={years.map((year) => ({ label: String(year), value: year }))}
-            onChange={(value) => onMonthChange(new Date(value, month.getMonth(), 1))}
-          />
-        </div>
+        {!readOnly && (
+          <div className="calendar-toolbar-right">
+            <CalendarPicker
+              label="Rok"
+              className="year-select"
+              value={month.getFullYear()}
+              options={years.map((year) => ({ label: String(year), value: year }))}
+              onChange={(value) => onMonthChange(new Date(value, month.getMonth(), 1))}
+            />
+          </div>
+        )}
       </div>
       <div
         className="calendar-grid"
@@ -155,6 +187,9 @@ export function Calendar({
               dayNumber={date.getDate()}
               inCurrentMonth={inCurrentMonth}
               isToday={key === todayKey}
+              outsideRange={
+                !!((rangeStart && key < rangeStart) || (rangeEnd && key > rangeEnd))
+              }
               isSelectionStart={key === selectionStart}
               isCompensatoryDay={schedule.compensatoryDays.includes(key)}
               holiday={holiday}
@@ -177,7 +212,11 @@ export function Calendar({
             Święto
           </span>
         </div>
-        <span className="demo-note">Kliknij dzień, aby dodać lub zmienić służbę</span>
+        <span className="demo-note">
+          {readOnly
+            ? 'Udostępniony widok kalendarza'
+            : 'Kliknij dzień, aby dodać lub zmienić służbę'}
+        </span>
       </div>
     </section>
   )
