@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Calendar } from '../components/Calendar/Calendar'
 import { ReportsPage } from '../components/Reports/ReportsPage'
 import { SettingsPage } from '../components/Settings/SettingsPage'
+import { AppSettingsPage } from '../components/Settings/AppSettingsPage'
 import { Sidebar } from '../components/Navigation/Sidebar'
 import { TopBar } from '../components/Navigation/TopBar'
 import { ShiftEditor } from '../components/ShiftEditor/ShiftEditor'
@@ -19,15 +20,20 @@ import {
   hasPlanConflict,
 } from '../features/schedule/scheduleEngine'
 import { loadSchedule, saveSchedule } from '../services/storage/scheduleStorage'
+import {
+  loadUserPreferences,
+  saveUserPreferences,
+} from '../services/storage/userPreferences'
 import { createMonthlyReport } from '../features/reports/monthlyReport'
 import type { ScheduleState } from '../types/schedule'
+import type { UserPreferences } from '../services/storage/userPreferences'
 import {
   parseCalendarShareHash,
   type SharedCalendarSnapshot,
 } from '../features/sharing/calendarShare'
 import { SharedCalendarPage } from '../components/Calendar/SharedCalendarPage'
 
-type Page = 'calendar' | 'reports' | 'settings'
+type Page = 'calendar' | 'reports' | 'settings' | 'app-settings'
 type CalendarAction = 'shift' | 'rotation' | null
 type ShareRoute =
   | { status: 'personal' }
@@ -106,6 +112,7 @@ function PersonalApp() {
   const [schedule, setSchedule] = useState<ScheduleState>(() =>
     loadSchedule(createDemoSchedule()),
   )
+  const [preferences, setPreferences] = useState<UserPreferences>(loadUserPreferences)
   const [page, setPage] = useState<Page>('calendar')
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [calendarAction, setCalendarAction] = useState<CalendarAction>(null)
@@ -116,6 +123,7 @@ function PersonalApp() {
     getStatutoryPolishHolidays(new Date().getFullYear()),
   )
   useEffect(() => saveSchedule(schedule), [schedule])
+  useEffect(() => saveUserPreferences(preferences), [preferences])
   const holidayYear = month.getFullYear()
   useEffect(() => {
     let isCurrent = true
@@ -243,7 +251,7 @@ function PersonalApp() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={preferences.darkMode ? 'dark' : 'light'}>
       <Sidebar
         page={page}
         onNavigate={(nextPage) => {
@@ -334,6 +342,7 @@ function PersonalApp() {
               onMonthChange={setMonth}
               selectionStart={rotationStart}
               swipeDisabled={calendarAction !== null}
+              showWeekNumbers={preferences.showWeekNumbers}
               onDaySelect={handleCalendarDaySelect}
             />
           </>
@@ -346,8 +355,15 @@ function PersonalApp() {
             shifts={monthShifts}
             holidays={activeHolidays}
           />
-        ) : (
+        ) : page === 'settings' ? (
           <SettingsPage schedule={schedule} onChange={setSchedule} />
+        ) : (
+          <AppSettingsPage
+            schedule={schedule}
+            onScheduleChange={setSchedule}
+            preferences={preferences}
+            onPreferencesChange={setPreferences}
+          />
         )}
         {selectedDate && (
           <ShiftEditor

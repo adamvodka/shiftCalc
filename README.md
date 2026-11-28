@@ -32,7 +32,9 @@ npm run preview   # podgląd katalogu dist
 - `src/types` — współdzielone typy domenowe.
 - `public` — pliki statyczne PWA.
 
-W `Ustawienia → Zmiany` można definiować nazwę, kolor i godziny własnych służb. W `Ustawienia → Rotacje` buduje się cykl z tych służb i dni wolnych, a następnie przypisuje go do zakresu dat. Dzień wolny przesuwa cykl, ale nie tworzy oznaczenia w kalendarzu. Ręczne zmiany dnia nadpisują rotację; można je usunąć, by wrócić do wyliczenia cyklu.
+Widok `Zmiany` służy do definiowania nazwy, koloru i godzin własnych służb oraz rotacji. Rotację buduje się z tych służb i dni wolnych, a następnie przypisuje do zakresu dat. Dzień wolny przesuwa cykl, ale nie tworzy oznaczenia w kalendarzu. Ręczne zmiany dnia nadpisują rotację; można je usunąć, by wrócić do wyliczenia cyklu.
+
+Ustawienia aplikacji otwiera zębatka w nagłówku. W kartach `Wygląd` można włączyć tryb ciemny i numery tygodni ISO, a w `Dane i kopie` zarządzać kopiami zapasowymi. Preferencje są zapisywane lokalnie na urządzeniu.
 
 W `Ustawienia → Dane i kopie` można pobrać plik JSON albo wskazać plik do przywrócenia. Import najpierw pokazuje zawartość kopii i wymaga osobnego potwierdzenia. Opcjonalna integracja Google Drive zapisuje jeden widoczny plik `ShiftCalc-backup.json` dopiero po kliknięciu użytkownika; ShiftCalc nie ma własnych kont.
 

@@ -101,6 +101,7 @@ export function AnchoredPopover({
     <div
       ref={popoverRef}
       className={className}
+      data-theme={anchorRef.current?.closest<HTMLElement>('[data-theme]')?.dataset.theme}
       role="dialog"
       aria-label={label}
       style={{

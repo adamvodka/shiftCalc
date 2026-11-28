@@ -7,6 +7,7 @@ interface Props {
   date: string
   dayNumber: number
   inCurrentMonth: boolean
+  isWeekend?: boolean
   isToday: boolean
   outsideRange?: boolean
   isSelectionStart?: boolean
@@ -20,6 +21,7 @@ export function CalendarDayCell({
   date,
   dayNumber,
   inCurrentMonth,
+  isWeekend = false,
   isToday,
   outsideRange = false,
   isSelectionStart = false,
@@ -31,6 +33,7 @@ export function CalendarDayCell({
   const className = [
     'day-cell',
     (!inCurrentMonth || outsideRange) && 'muted-day',
+    isWeekend && 'weekend',
     isToday && 'today-cell',
     isSelectionStart && 'range-start-cell',
     holiday && 'holiday-cell',

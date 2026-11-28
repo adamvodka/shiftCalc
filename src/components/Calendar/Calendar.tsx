@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react'
+import { Fragment } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CalendarDayCell } from './CalendarDayCell'
@@ -21,6 +22,7 @@ interface Props {
   maxMonth?: Date
   rangeStart?: string
   rangeEnd?: string
+  showWeekNumbers?: boolean
 }
 
 const weekdays = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz']
@@ -29,6 +31,13 @@ const monthNames = Array.from({ length: 12 }, (_, index) =>
 )
 const keyFor = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+function isoWeekNumber(date: Date) {
+  const thursday = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7))
+  const yearStart = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 1))
+  return Math.ceil(((thursday.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7)
+}
 
 export function Calendar({
   month,
@@ -43,6 +52,7 @@ export function Calendar({
   maxMonth,
   rangeStart,
   rangeEnd,
+  showWeekNumbers = false,
 }: Props) {
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const suppressSwipeClick = useRef(false)
@@ -157,7 +167,7 @@ export function Calendar({
         )}
       </div>
       <div
-        className="calendar-grid"
+        className={`calendar-grid${showWeekNumbers ? ' show-week-numbers' : ''}`}
         style={{ '--calendar-weeks': days.length / 7 } as CSSProperties}
         onPointerDown={startSwipe}
         onPointerUp={finishSwipe}
@@ -171,31 +181,46 @@ export function Calendar({
           suppressSwipeClick.current = false
         }}
       >
+        {showWeekNumbers && (
+          <div className="weekday week-number-heading" aria-label="Numery tygodni">
+            Tydz.
+          </div>
+        )}
         {weekdays.map((day) => (
           <div className="weekday" key={day}>
             {day}
           </div>
         ))}
-        {days.map(({ date, inCurrentMonth }) => {
+        {days.map(({ date, inCurrentMonth }, index) => {
           const key = keyFor(date)
           const shift = resolveDay(schedule, key)
           const holiday = holidayByDate.get(key)
           return (
-            <CalendarDayCell
-              key={key}
-              date={key}
-              dayNumber={date.getDate()}
-              inCurrentMonth={inCurrentMonth}
-              isToday={key === todayKey}
-              outsideRange={
-                !!((rangeStart && key < rangeStart) || (rangeEnd && key > rangeEnd))
-              }
-              isSelectionStart={key === selectionStart}
-              isCompensatoryDay={schedule.compensatoryDays.includes(key)}
-              holiday={holiday}
-              shift={shift}
-              onSelect={onDaySelect}
-            />
+            <Fragment key={key}>
+              {showWeekNumbers && index % 7 === 0 && (
+                <div
+                  className="week-number"
+                  aria-label={`Tydzień ${isoWeekNumber(date)}`}
+                >
+                  {isoWeekNumber(date)}
+                </div>
+              )}
+              <CalendarDayCell
+                date={key}
+                dayNumber={date.getDate()}
+                inCurrentMonth={inCurrentMonth}
+                isWeekend={date.getDay() === 0 || date.getDay() === 6}
+                isToday={key === todayKey}
+                outsideRange={
+                  !!((rangeStart && key < rangeStart) || (rangeEnd && key > rangeEnd))
+                }
+                isSelectionStart={key === selectionStart}
+                isCompensatoryDay={schedule.compensatoryDays.includes(key)}
+                holiday={holiday}
+                shift={shift}
+                onSelect={onDaySelect}
+              />
+            </Fragment>
           )
         })}
       </div>

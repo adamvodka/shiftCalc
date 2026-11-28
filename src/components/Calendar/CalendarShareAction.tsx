@@ -11,31 +11,39 @@ interface Props {
   schedule: ScheduleState
 }
 
-function localDate(date: Date) {
+function dateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-function addDays(date: Date, count: number) {
-  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  result.setDate(result.getDate() + count)
-  return result
+function monthStart(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`
+}
+
+function monthEnd(date: string) {
+  const [year, month] = date.split('-').map(Number)
+  return dateKey(new Date(year, month, 0))
+}
+
+function addMonths(date: Date, count: number) {
+  return new Date(date.getFullYear(), date.getMonth() + count, 1)
 }
 
 export function CalendarShareAction({ schedule }: Props) {
   const [open, setOpen] = useState(false)
-  const [from, setFrom] = useState(() => localDate(new Date()))
-  const [to, setTo] = useState(() => localDate(addDays(new Date(), 90)))
+  const [from, setFrom] = useState(() => monthStart(new Date()))
+  const [to, setTo] = useState(() => monthStart(addMonths(new Date(), 2)))
   const [link, setLink] = useState('')
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const maxEnd = monthStart(addMonths(new Date(`${from}T12:00:00`), 11))
 
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true)
     setError('')
     try {
-      setLink(await createCalendarShareUrl(schedule, from, to))
+      setLink(await createCalendarShareUrl(schedule, from, monthEnd(to)))
       setCopied(false)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Nie udało się utworzyć linku.')
@@ -87,24 +95,34 @@ export function CalendarShareAction({ schedule }: Props) {
             <div className="eyebrow">TYLKO DO ODCZYTU</div>
             <h2 id="share-calendar-title">Udostępnij kalendarz</h2>
             <p className="share-description">
-              Wybierz zakres. Link pokaże wyłącznie dni, służby i święta — bez raportów,
-              ustawień i oznaczeń Wysadek.
+              Wybierz miesiące. Link obejmie je w całości i pokaże dni, służby oraz święta
+              — bez raportów, ustawień i oznaczeń Wysadek.
             </p>
             <form className="share-range-form" onSubmit={generate}>
               <label>
-                Od
+                Od miesiąca
                 <DatePicker
                   label="Początek udostępnianego zakresu"
                   value={from}
-                  onChange={setFrom}
+                  monthStartOnly
+                  onChange={(value) => {
+                    setFrom(value)
+                    if (to < value) setTo(value)
+                    const latest = monthStart(
+                      addMonths(new Date(`${value}T12:00:00`), 11),
+                    )
+                    if (to > latest) setTo(latest)
+                  }}
                 />
               </label>
               <label>
-                Do
+                Do miesiąca
                 <DatePicker
                   label="Koniec udostępnianego zakresu"
                   value={to}
                   min={from}
+                  max={maxEnd}
+                  monthStartOnly
                   onChange={setTo}
                 />
               </label>

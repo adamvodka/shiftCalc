@@ -11,6 +11,7 @@ interface Props {
   onChange: (value: string) => void
   min?: string
   max?: string
+  monthStartOnly?: boolean
 }
 
 const weekdays = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd']
@@ -28,7 +29,14 @@ function parseDate(value: string) {
   return new Date(year, month - 1, day)
 }
 
-export function DatePicker({ label, value, onChange, min, max }: Props) {
+export function DatePicker({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  monthStartOnly = false,
+}: Props) {
   const [open, setOpen] = useState(false)
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const selected = parseDate(value)
@@ -130,7 +138,9 @@ export function DatePicker({ label, value, onChange, min, max }: Props) {
               return <span className="date-picker-empty" role="gridcell" key={index} />
             }
             const key = dateKey(new Date(year, month, day))
-            const disabled = Boolean((min && key < min) || (max && key > max))
+            const disabled = Boolean(
+              (min && key < min) || (max && key > max) || (monthStartOnly && day !== 1),
+            )
             const selected = key === value
             return (
               <Button

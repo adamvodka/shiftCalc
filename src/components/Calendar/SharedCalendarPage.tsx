@@ -27,8 +27,18 @@ function formatRange(from: string, to: string) {
 }
 
 export function SharedCalendarPage({ snapshot }: Props) {
-  const [month, setMonth] = useState(() => monthStart(snapshot.from))
+  const minMonth = monthStart(snapshot.from)
+  const maxMonth = monthStart(snapshot.to)
+  const minMonthIndex = minMonth.getFullYear() * 12 + minMonth.getMonth()
+  const maxMonthIndex = maxMonth.getFullYear() * 12 + maxMonth.getMonth()
+  const [month, setMonth] = useState(minMonth)
   const schedule = scheduleFromSharedSnapshot(snapshot)
+
+  function changeMonth(nextMonth: Date) {
+    const nextIndex = nextMonth.getFullYear() * 12 + nextMonth.getMonth()
+    const boundedIndex = Math.max(minMonthIndex, Math.min(maxMonthIndex, nextIndex))
+    setMonth(new Date(Math.floor(boundedIndex / 12), boundedIndex % 12, 1))
+  }
 
   return (
     <main className="shared-calendar-shell">
@@ -47,10 +57,10 @@ export function SharedCalendarPage({ snapshot }: Props) {
         month={month}
         schedule={schedule}
         holidays={snapshot.holidays}
-        onMonthChange={setMonth}
+        onMonthChange={changeMonth}
         readOnly
-        minMonth={monthStart(snapshot.from)}
-        maxMonth={monthStart(snapshot.to)}
+        minMonth={minMonth}
+        maxMonth={maxMonth}
         rangeStart={snapshot.from}
         rangeEnd={snapshot.to}
       />
