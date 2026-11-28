@@ -572,6 +572,16 @@ select:focus-visible {
 .day-cell.holiday-cell {
   background-color: #fffafa;
 }
+.day-cell.muted-day {
+  background-color: #f7f8fb;
+  color: #9296a5;
+}
+.day-cell.muted-day:hover {
+  background-color: #f1f2f6;
+}
+.day-cell.muted-day .event {
+  opacity: 0.68;
+}
 .date-number {
   display: grid;
   place-items: center;
