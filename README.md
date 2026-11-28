@@ -26,7 +26,8 @@ npm run preview   # podgląd katalogu dist
 - `src/app` — składanie aplikacji i koordynacja stanu.
 - `src/components` — kalendarz, formularz dnia, nawigacja i ustawienia zmian/rotacji.
 - `src/features/schedule` — silnik wyliczający grafik z rotacji oraz wyjątków ręcznych.
-- `src/features/holidays` — źródło świąt, docelowo z odświeżaniem i cache.
+- `src/features/holidays` — ustawowe święta, odświeżanie API i cache offline.
+- `src/features/reports` — miesięczny wymiar i podsumowanie grafiku.
 - `src/services/storage` — zapis wersjonowany i migracja poprzedniego formatu.
 - `src/types` — współdzielone typy domenowe.
 - `public` — pliki statyczne PWA.
@@ -34,6 +35,8 @@ npm run preview   # podgląd katalogu dist
 W `Ustawienia → Zmiany` można definiować nazwę, kolor i godziny własnych służb. W `Ustawienia → Rotacje` buduje się cykl z tych służb i dni wolnych, a następnie przypisuje go do zakresu dat. Dzień wolny przesuwa cykl, ale nie tworzy oznaczenia w kalendarzu. Ręczne zmiany dnia nadpisują rotację; można je usunąć, by wrócić do wyliczenia cyklu.
 
 Reguła silnika: służba należy do miesiąca rozpoczęcia. Logika i testy znajdują się w `src/features/schedule/scheduleEngine.ts` oraz `scheduleEngine.test.ts`.
+
+Raporty pokazują grafik planowany, pełny etat i miesięczny okres rozliczeniowy. Cała nocna służba rozpoczęta w święto jest przypisywana do tego świątecznego dnia; godziny nie są dzielone o północy. Różnica od normy jest na razie różnicą planu, nie ewidencją nadgodzin.
 
 ## GitHub Pages
 

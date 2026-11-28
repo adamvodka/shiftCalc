@@ -19,27 +19,12 @@ export const defaultShiftDefinitions: ShiftDefinition[] = [
   },
 ]
 
-const sampleDays = [
-  ['2026-11-02', 'shift-day'],
-  ['2026-11-04', 'shift-night'],
-  ['2026-11-07', 'shift-day'],
-  ['2026-11-10', 'shift-night'],
-  ['2026-11-13', 'shift-day'],
-  ['2026-11-16', 'shift-night'],
-  ['2026-11-19', 'shift-day'],
-  ['2026-11-22', 'shift-night'],
-  ['2026-11-25', 'shift-day'],
-  ['2026-11-28', 'shift-night'],
-  ['2026-12-01', 'shift-day'],
-  ['2026-12-03', 'shift-night'],
-] as const
-
 export function createDemoSchedule(): ScheduleState {
   return {
     version: 2,
     shiftDefinitions: defaultShiftDefinitions,
     rotations: [],
     plans: [],
-    overrides: sampleDays.map(([date, shiftId]) => ({ date, shiftId })),
+    overrides: [],
   }
 }

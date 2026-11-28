@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ScheduleState, ShiftDefinition } from '../../types/schedule'
+import { ColorPicker } from './ColorPicker'
 
 interface Props {
   schedule: ScheduleState
@@ -159,11 +160,9 @@ export function ShiftSettings({ schedule, onChange }: Props) {
             </label>
             <label>
               Kolor
-              <input
-                className="color-input"
-                type="color"
-                value={draft.color}
-                onChange={(event) => setDraft({ ...draft, color: event.target.value })}
+              <ColorPicker
+                color={draft.color}
+                onChange={(color) => setDraft({ ...draft, color })}
               />
             </label>
           </div>

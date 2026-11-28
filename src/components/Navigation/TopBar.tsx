@@ -1,6 +1,6 @@
 interface Props {
-  page: 'calendar' | 'settings'
-  onNavigate: (page: 'calendar' | 'settings') => void
+  page: 'calendar' | 'reports' | 'settings'
+  onNavigate: (page: 'calendar' | 'reports' | 'settings') => void
 }
 
 export function TopBar({ page, onNavigate }: Props) {
@@ -15,6 +15,12 @@ export function TopBar({ page, onNavigate }: Props) {
           onClick={() => onNavigate('calendar')}
         >
           Grafik
+        </button>
+        <button
+          className={page === 'reports' ? 'selected' : ''}
+          onClick={() => onNavigate('reports')}
+        >
+          Raporty
         </button>
         <button
           className={page === 'settings' ? 'selected' : ''}

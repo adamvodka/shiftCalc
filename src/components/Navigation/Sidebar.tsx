@@ -1,6 +1,6 @@
 interface Props {
-  page: 'calendar' | 'settings'
-  onNavigate: (page: 'calendar' | 'settings') => void
+  page: 'calendar' | 'reports' | 'settings'
+  onNavigate: (page: 'calendar' | 'reports' | 'settings') => void
 }
 
 export function Sidebar({ page, onNavigate }: Props) {
@@ -19,8 +19,11 @@ export function Sidebar({ page, onNavigate }: Props) {
       >
         <span className="nav-icon">▦</span>Kalendarz
       </button>
-      <button className="nav-item" disabled>
-        <span className="nav-icon">▤</span>Raporty <span className="soon">wkrótce</span>
+      <button
+        className={`nav-item${page === 'reports' ? ' active' : ''}`}
+        onClick={() => onNavigate('reports')}
+      >
+        <span className="nav-icon">▤</span>Raporty
       </button>
       <button
         className={`nav-item${page === 'settings' ? ' active' : ''}`}
