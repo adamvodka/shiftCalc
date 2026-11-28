@@ -1,10 +1,52 @@
-export type ShiftKind = 'day' | 'night'
+export type ShiftKind = 'day' | 'night' | 'custom'
 
-export interface Shift {
+export interface ShiftDefinition {
   id: string
+  name: string
+  startTime: string
+  endTime: string
+  color: string
+  kind: ShiftKind
+}
+
+export type RotationStep = { type: 'shift'; shiftId: string } | { type: 'off' }
+
+export interface Rotation {
+  id: string
+  name: string
+  steps: RotationStep[]
+}
+
+export interface RotationPlan {
+  id: string
+  rotationId: string
+  startDate: string
+  endDate: string
+}
+
+export interface ScheduleOverride {
+  date: string
+  shiftId: string | null
+}
+
+export interface ScheduleState {
+  version: 2
+  shiftDefinitions: ShiftDefinition[]
+  rotations: Rotation[]
+  plans: RotationPlan[]
+  overrides: ScheduleOverride[]
+}
+
+export interface ScheduledShift {
+  date: string
+  shiftId: string
+  name: string
+  startTime: string
+  endTime: string
+  color: string
   startsAt: string
   endsAt: string
-  kind: ShiftKind
+  source: 'rotation' | 'manual'
 }
 
 export interface Holiday {

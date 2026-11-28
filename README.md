@@ -24,13 +24,16 @@ npm run preview   # podgląd katalogu dist
 ## Układ projektu
 
 - `src/app` — składanie aplikacji i koordynacja stanu.
-- `src/components` — elementy interfejsu niezależne od reguł biznesowych.
-- `src/features` — logika domenowa grafiku, świąt, czasu pracy i raportów.
-- `src/services` — integracje techniczne: lokalny zapis, API i backup.
+- `src/components` — kalendarz, formularz dnia, nawigacja i ustawienia zmian/rotacji.
+- `src/features/schedule` — silnik wyliczający grafik z rotacji oraz wyjątków ręcznych.
+- `src/features/holidays` — źródło świąt, docelowo z odświeżaniem i cache.
+- `src/services/storage` — zapis wersjonowany i migracja poprzedniego formatu.
 - `src/types` — współdzielone typy domenowe.
 - `public` — pliki statyczne PWA.
 
-Reguła silnika: służba należy do miesiąca rozpoczęcia. Obliczenia znajdują się w `src/features/schedule/shiftCalculations.ts`, a przykładowy przypadek 31 stycznia → 1 lutego ma test Vitest.
+W `Ustawienia → Zmiany` można definiować nazwę, kolor i godziny własnych służb. W `Ustawienia → Rotacje` buduje się cykl z tych służb i dni wolnych, a następnie przypisuje go do zakresu dat. Dzień wolny przesuwa cykl, ale nie tworzy oznaczenia w kalendarzu. Ręczne zmiany dnia nadpisują rotację; można je usunąć, by wrócić do wyliczenia cyklu.
+
+Reguła silnika: służba należy do miesiąca rozpoczęcia. Logika i testy znajdują się w `src/features/schedule/scheduleEngine.ts` oraz `scheduleEngine.test.ts`.
 
 ## GitHub Pages
 

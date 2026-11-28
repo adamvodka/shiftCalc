@@ -10,10 +10,10 @@
 
 ## Etapy
 
-1. **Podgląd i fundamenty** — ukończone: Vite, React, TypeScript, kalendarz, nawigacja, formularz zmiany, przykładowe święta, localStorage, Vitest, ESLint i Prettier.
-2. **Model grafiku** — dopracować typy zmiany (start/koniec, przerwy, rodzaje), edycję i usuwanie oraz migracje danych lokalnych.
-3. **Silnik czasu pracy** — jawne zasady przypisania zmiany do miesiąca rozpoczęcia, godzin nocnych, przerw, świąt i dni wolnych; testy graniczne i raporty.
-4. **Dane świąteczne i raporty** — pobieranie świąt PL z cache i aktualizacją po połączeniu; podsumowania godzin/służb oraz CSV/JSON.
+1. **Podgląd i fundamenty** — ukończone: Vite, React, TypeScript, kalendarz, PWA, testy, lint i formatowanie.
+2. **Model grafiku i interakcje** — ukończone: własne definicje zmian, edycja dnia, cykle z dniami wolnymi, przypisanie rotacji do zakresu, wykrywanie nakładających się rotacji, ręczne wyjątki i wybór roku/miesiąca.
+3. **Dopracowanie reguł czasu pracy** — przerwy, dyżury, nieobecności, nocne godziny i szczególne zasady rozliczeń; poszerzenie testów granicznych.
+4. **Dane świąteczne i raporty** — pobieranie świąt PL z cache i aktualizacją po połączeniu; podsumowania, CSV/JSON.
 5. **PWA i niezawodność offline** — dopracować aktualizacje service workera, ikony, obsługę braku sieci i kopie zapasowe.
 6. **Publikacja** — GitHub Actions buduje `dist` i publikuje na GitHub Pages po pushu do `main`.
 

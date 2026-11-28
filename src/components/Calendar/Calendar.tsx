@@ -1,17 +1,29 @@
 import { useMemo } from 'react'
-import type { Holiday, Shift } from '../../types/schedule'
+import { resolveDay } from '../../features/schedule/scheduleEngine'
+import type { Holiday, ScheduleState } from '../../types/schedule'
 
 interface Props {
   month: Date
-  shifts: Shift[]
+  schedule: ScheduleState
   holidays: Holiday[]
   onMonthChange: (month: Date) => void
+  onDaySelect: (date: string) => void
 }
+
 const weekdays = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz']
+const monthNames = Array.from({ length: 12 }, (_, index) =>
+  new Intl.DateTimeFormat('pl-PL', { month: 'long' }).format(new Date(2020, index, 1)),
+)
 const keyFor = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
-export function Calendar({ month, shifts, holidays, onMonthChange }: Props) {
+export function Calendar({
+  month,
+  schedule,
+  holidays,
+  onMonthChange,
+  onDaySelect,
+}: Props) {
   const days = useMemo(() => {
     const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7
     const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
@@ -21,9 +33,10 @@ export function Calendar({ month, shifts, holidays, onMonthChange }: Props) {
       return { date, inCurrentMonth: date.getMonth() === month.getMonth() }
     })
   }, [month])
-  const shiftByDate = new Map(shifts.map((shift) => [shift.startsAt.slice(0, 10), shift]))
   const holidayByDate = new Map(holidays.map((holiday) => [holiday.date, holiday.name]))
   const todayKey = keyFor(new Date())
+  const currentYear = new Date().getFullYear()
+  const years = Array.from({ length: 51 }, (_, index) => currentYear - 20 + index)
 
   return (
     <section className="calendar-card">
@@ -38,11 +51,40 @@ export function Calendar({ month, shifts, holidays, onMonthChange }: Props) {
           >
             ‹
           </button>
-          <h2>
-            {new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric' }).format(
-              month,
-            )}
-          </h2>
+          <label className="calendar-select-label">
+            <span className="visually-hidden">Miesiąc</span>
+            <select
+              aria-label="Miesiąc"
+              value={month.getMonth()}
+              onChange={(event) =>
+                onMonthChange(
+                  new Date(month.getFullYear(), Number(event.target.value), 1),
+                )
+              }
+            >
+              {monthNames.map((name, index) => (
+                <option value={index} key={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="calendar-select-label year-select">
+            <span className="visually-hidden">Rok</span>
+            <select
+              aria-label="Rok"
+              value={month.getFullYear()}
+              onChange={(event) =>
+                onMonthChange(new Date(Number(event.target.value), month.getMonth(), 1))
+              }
+            >
+              {years.map((year) => (
+                <option value={year} key={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             className="arrow"
             aria-label="Następny miesiąc"
@@ -61,9 +103,6 @@ export function Calendar({ month, shifts, holidays, onMonthChange }: Props) {
             Dzisiaj
           </button>
         </div>
-        <button className="view-button">
-          Miesiąc <span>⌄</span>
-        </button>
       </div>
       <div className="calendar-grid">
         {weekdays.map((day) => (
@@ -73,40 +112,44 @@ export function Calendar({ month, shifts, holidays, onMonthChange }: Props) {
         ))}
         {days.map(({ date, inCurrentMonth }) => {
           const key = keyFor(date)
-          const shift = shiftByDate.get(key)
+          const shift = resolveDay(schedule, key)
           const holiday = holidayByDate.get(key)
           return (
-            <div
+            <button
               className={`day-cell${inCurrentMonth ? '' : ' muted-day'}${key === todayKey ? ' today-cell' : ''}${holiday ? ' holiday-cell' : ''}`}
               key={key}
+              type="button"
+              aria-label={`${key}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}`}
+              onClick={() => onDaySelect(key)}
             >
-              <div className="date-number">{date.getDate()}</div>
-              {holiday && <div className="holiday-name">{holiday}</div>}
+              <span className="date-number">{date.getDate()}</span>
+              {holiday && <span className="holiday-name">{holiday}</span>}
               {shift && (
-                <div className={`event ${shift.kind}`}>
-                  {shift.kind === 'day' ? '☀ Dzienna · 07–19' : '☾ Nocna · 19–07'}
-                </div>
+                <span
+                  className={`event ${shift.source}`}
+                  style={{ borderLeftColor: shift.color }}
+                >
+                  {shift.name} · {shift.startTime}–{shift.endTime}
+                </span>
               )}
-            </div>
+            </button>
           )
         })}
       </div>
       <div className="calendar-footer">
         <div className="legend">
-          <span>
-            <i className="legend-dot day" />
-            Dzienna
-          </span>
-          <span>
-            <i className="legend-dot night" />
-            Nocna
-          </span>
+          {schedule.shiftDefinitions.map((definition) => (
+            <span key={definition.id}>
+              <i className="legend-dot" style={{ backgroundColor: definition.color }} />
+              {definition.name}
+            </span>
+          ))}
           <span>
             <i className="legend-dot holiday" />
             Święto
           </span>
         </div>
-        <span className="demo-note">Podgląd demonstracyjny · zmiany przykładowe</span>
+        <span className="demo-note">Kliknij dzień, aby dodać lub zmienić służbę</span>
       </div>
     </section>
   )

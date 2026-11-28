@@ -1,4 +1,9 @@
-export function Sidebar() {
+interface Props {
+  page: 'calendar' | 'settings'
+  onNavigate: (page: 'calendar' | 'settings') => void
+}
+
+export function Sidebar({ page, onNavigate }: Props) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#" aria-label="ShiftCalc, strona główna">
@@ -8,11 +13,20 @@ export function Sidebar() {
         </span>
       </a>
       <div className="side-label">PRZESTRZEŃ</div>
-      <button className="nav-item active">
+      <button
+        className={`nav-item${page === 'calendar' ? ' active' : ''}`}
+        onClick={() => onNavigate('calendar')}
+      >
         <span className="nav-icon">▦</span>Kalendarz
       </button>
-      <button className="nav-item">
+      <button className="nav-item" disabled>
         <span className="nav-icon">▤</span>Raporty <span className="soon">wkrótce</span>
+      </button>
+      <button
+        className={`nav-item${page === 'settings' ? ' active' : ''}`}
+        onClick={() => onNavigate('settings')}
+      >
+        <span className="nav-icon">⚙</span>Ustawienia
       </button>
       <div className="sidebar-bottom">
         <div className="avatar">AW</div>
