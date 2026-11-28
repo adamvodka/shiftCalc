@@ -914,9 +914,82 @@ select:focus-visible {
   height: 38px;
   padding: 3px;
 }
+.shift-definition-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.shift-definition-fields .color-picker,
+.shift-definition-fields .color-picker-trigger {
+  width: 100%;
+  min-width: 0;
+}
+.shift-time-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
 .color-picker {
   position: relative;
   width: fit-content;
+}
+.time-picker {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.time-picker-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  color: #45485c;
+  font: 500 12px system-ui;
+  text-align: left;
+}
+.time-picker-trigger svg {
+  flex: none;
+  color: #655bd8;
+}
+.time-picker-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 7px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 190px;
+  padding: 8px;
+  border: 1px solid #ececf3;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 14px 34px #25284b20;
+}
+.time-picker-part {
+  flex: 1;
+  min-width: 0;
+}
+.time-picker-part .calendar-picker-trigger {
+  width: 100%;
+  justify-content: space-between;
+  padding: 7px 8px;
+  font-size: 12px;
+}
+.time-picker-part .calendar-picker-options {
+  min-width: 75px;
+  max-height: 260px;
+}
+.time-picker-separator {
+  color: #777b8d;
+  font-size: 14px;
+  font-weight: 700;
 }
 .date-picker {
   position: relative;

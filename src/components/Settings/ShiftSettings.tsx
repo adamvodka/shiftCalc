@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import type { ScheduleState, ShiftDefinition } from '../../types/schedule'
 import { ColorPicker } from './ColorPicker'
 import { Button } from '../ui/Button'
+import { TimePicker } from '../ui/TimePicker'
 
 interface Props {
   schedule: ScheduleState
@@ -135,33 +136,13 @@ export function ShiftSettings({ schedule, onChange }: Props) {
       {draft && (
         <form className="settings-form" onSubmit={save}>
           <h3>{draft.id ? 'Edytuj zmianę' : 'Nowa zmiana'}</h3>
-          <div className="form-grid">
-            <label>
+          <div className="shift-definition-fields">
+            <label className="shift-name-field">
               Nazwa
               <input
                 value={draft.name}
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 placeholder="np. Dzienna"
-                required
-              />
-            </label>
-            <label>
-              Rozpoczęcie
-              <input
-                type="time"
-                value={draft.startTime}
-                onChange={(event) =>
-                  setDraft({ ...draft, startTime: event.target.value })
-                }
-                required
-              />
-            </label>
-            <label>
-              Zakończenie
-              <input
-                type="time"
-                value={draft.endTime}
-                onChange={(event) => setDraft({ ...draft, endTime: event.target.value })}
                 required
               />
             </label>
@@ -172,6 +153,24 @@ export function ShiftSettings({ schedule, onChange }: Props) {
                 onChange={(color) => setDraft({ ...draft, color })}
               />
             </label>
+            <div className="shift-time-fields">
+              <label>
+                Rozpoczęcie
+                <TimePicker
+                  label="Godzina rozpoczęcia"
+                  value={draft.startTime}
+                  onChange={(startTime) => setDraft({ ...draft, startTime })}
+                />
+              </label>
+              <label>
+                Zakończenie
+                <TimePicker
+                  label="Godzina zakończenia"
+                  value={draft.endTime}
+                  onChange={(endTime) => setDraft({ ...draft, endTime })}
+                />
+              </label>
+            </div>
           </div>
           <p className="form-hint">
             Jeśli koniec wypada wcześniej niż początek, zmiana kończy się następnego dnia.
