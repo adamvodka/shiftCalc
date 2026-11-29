@@ -15,7 +15,11 @@ export function Sidebar({ page, onNavigate, schedule }: Props) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#" aria-label="ShiftCalc, strona główna">
-        <span className="brand-icon">S</span>
+        <img
+          className="brand-icon"
+          src={`${import.meta.env.BASE_URL}shiftcalc-icon.svg`}
+          alt=""
+        />
         <span>
           shift<span className="brand-accent">calc</span>
         </span>

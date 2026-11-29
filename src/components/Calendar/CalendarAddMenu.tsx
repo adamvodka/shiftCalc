@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Clock3, Plus, Repeat2 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
@@ -21,30 +22,21 @@ export function CalendarAddMenu({
   schedule,
 }: Props) {
   const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
-    function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
-        setOpen(false)
-      }
-    }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('keydown', closeOnEscape)
     return () => {
-      document.removeEventListener('pointerdown', closeOutside)
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [open])
 
   return (
     <div
-      className={`calendar-add-menu${floating ? ' floating-add-menu' : ''}`}
-      ref={rootRef}
+      className={`calendar-add-menu${floating ? ' floating-add-menu' : ''}${open ? ' is-open' : ''}`}
     >
       <Button
         type="button"
@@ -60,6 +52,16 @@ export function CalendarAddMenu({
         </span>
         Dodaj
       </Button>
+      {open &&
+        createPortal(
+          <button
+            type="button"
+            className="calendar-add-dismiss-layer"
+            aria-label="Zamknij menu dodawania"
+            onClick={() => setOpen(false)}
+          />,
+          document.body,
+        )}
       {open && (
         <div className="calendar-add-options" role="menu">
           <Button

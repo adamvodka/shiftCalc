@@ -120,9 +120,11 @@ export function TopBar({
             >
               <div className="mobile-drawer-heading">
                 <strong className="mobile-drawer-brand">
-                  <span className="mobile-brand-icon">
-                    <Icon icon={CalendarDays} size={26} />
-                  </span>
+                  <img
+                    className="mobile-brand-icon"
+                    src={`${import.meta.env.BASE_URL}shiftcalc-icon.svg`}
+                    alt=""
+                  />
                   <span className="mobile-drawer-brand-name">
                     Shift<span>Calc</span>
                   </span>

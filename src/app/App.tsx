@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Calendar } from '../components/Calendar/Calendar'
 import { ReportsPage } from '../components/Reports/ReportsPage'
 import { SettingsPage } from '../components/Settings/SettingsPage'
@@ -120,6 +120,29 @@ function PersonalApp() {
   const [holidays, setHolidays] = useState(() =>
     getStatutoryPolishHolidays(new Date().getFullYear()),
   )
+  useLayoutEffect(() => {
+    const backgroundColor = preferences.darkMode ? '#171923' : '#f6f7fb'
+    const rootStyle = document.documentElement.style
+    const bodyStyle = document.body.style
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const previousRootBackground = rootStyle.backgroundColor
+    const previousRootColorScheme = rootStyle.colorScheme
+    const previousBodyBackground = bodyStyle.backgroundColor
+    const previousThemeColor = themeColor?.content
+
+    rootStyle.backgroundColor = backgroundColor
+    rootStyle.colorScheme = preferences.darkMode ? 'dark' : 'light'
+    bodyStyle.backgroundColor = backgroundColor
+    themeColor?.setAttribute('content', backgroundColor)
+
+    return () => {
+      rootStyle.backgroundColor = previousRootBackground
+      rootStyle.colorScheme = previousRootColorScheme
+      bodyStyle.backgroundColor = previousBodyBackground
+      if (previousThemeColor !== undefined)
+        themeColor?.setAttribute('content', previousThemeColor)
+    }
+  }, [preferences.darkMode])
   useEffect(() => saveSchedule(schedule), [schedule])
   useEffect(() => saveUserPreferences(preferences), [preferences])
   const holidayYear = month.getFullYear()
@@ -308,9 +331,7 @@ function PersonalApp() {
                         onChange={(event) => {
                           setRotationId(event.target.value)
                           setRotationStart(null)
-                          setRotationError(
-                    'Zaznacz pierwszy i ostatni dzień zakresu.',
-                          )
+                          setRotationError('Zaznacz pierwszy i ostatni dzień zakresu.')
                         }}
                       >
                         {schedule.rotations.map((rotation) => (
