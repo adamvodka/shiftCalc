@@ -306,17 +306,13 @@ body {
   justify-content: space-between;
   padding-bottom: 11px;
 }
-.calendar-toolbar-left,
-.calendar-toolbar-right {
+.calendar-toolbar-left {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 .calendar-toolbar-left {
   min-width: 0;
-}
-.calendar-toolbar-right {
-  justify-content: flex-end;
 }
 .shared-month-label {
   padding: 0 5px;
@@ -2087,7 +2083,7 @@ select:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: #e6e8f0;
+    color: #303246;
     font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.5px;
@@ -2358,10 +2354,8 @@ select:focus-visible {
   .main-content .calendar-toolbar {
     display: grid;
     flex: none;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    grid-template-areas:
-      'previous month next'
-      'today year year';
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+    grid-template-areas: 'previous month next today';
     align-items: center;
     gap: 2px 4px;
     padding: 0 1px 8px;
@@ -2381,12 +2375,7 @@ select:focus-visible {
   }
   .main-content .calendar-toolbar-left > .today-button {
     grid-area: today;
-    justify-self: start;
-  }
-  .main-content .calendar-toolbar-right {
-    grid-area: year;
     justify-self: end;
-    gap: 4px;
   }
   .read-only-calendar .calendar-toolbar {
     display: flex;
@@ -3051,6 +3040,9 @@ select:focus-visible {
   background: #36334f;
 }
 .app-shell[data-theme='dark'] .mobile-drawer-heading {
+  color: #e6e8f0;
+}
+.app-shell[data-theme='dark'] .mobile-drawer-brand {
   color: #e6e8f0;
 }
 .app-shell[data-theme='dark'] .app-settings-drawer-header h2 {

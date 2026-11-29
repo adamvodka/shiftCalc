@@ -67,8 +67,6 @@ export function Calendar({
   }, [month])
   const holidayByDate = new Map(holidays.map((holiday) => [holiday.date, holiday.name]))
   const todayKey = keyFor(new Date())
-  const currentYear = new Date().getFullYear()
-  const years = Array.from({ length: 51 }, (_, index) => currentYear - 20 + index)
   const monthIndex = month.getFullYear() * 12 + month.getMonth()
   const canGoPrevious =
     !minMonth || monthIndex > minMonth.getFullYear() * 12 + minMonth.getMonth()
@@ -154,17 +152,6 @@ export function Calendar({
             </Button>
           )}
         </div>
-        {!readOnly && (
-          <div className="calendar-toolbar-right">
-            <CalendarPicker
-              label="Rok"
-              className="year-select"
-              value={month.getFullYear()}
-              options={years.map((year) => ({ label: String(year), value: year }))}
-              onChange={(value) => onMonthChange(new Date(value, month.getMonth(), 1))}
-            />
-          </div>
-        )}
       </div>
       <div
         className={`calendar-grid${showWeekNumbers ? ' show-week-numbers' : ''}`}
