@@ -252,6 +252,7 @@ function PersonalApp() {
     <div className="app-shell" data-theme={preferences.darkMode ? 'dark' : 'light'}>
       <Sidebar
         page={page}
+        schedule={schedule}
         onNavigate={(nextPage) => {
           setPage(nextPage)
           setSelectedDate(null)

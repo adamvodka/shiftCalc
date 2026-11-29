@@ -94,6 +94,22 @@ body {
   cursor: default;
   opacity: 0.62;
 }
+.sidebar .desktop-share-button {
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #7b7e91;
+  font: 600 13px system-ui;
+  box-shadow: none;
+}
+.sidebar .desktop-share-button:hover {
+  color: #5b50d7;
+  background: #f0efff;
+}
 .nav-icon {
   width: 18px;
   height: 18px;
@@ -2712,6 +2728,13 @@ select:focus-visible {
 }
 .app-shell[data-theme='dark'] .nav-item {
   color: #aaadc0;
+}
+.app-shell[data-theme='dark'] .sidebar .desktop-share-button {
+  color: #aaadc0;
+}
+.app-shell[data-theme='dark'] .sidebar .desktop-share-button:hover {
+  color: #c2bdff;
+  background: #34314f;
 }
 .app-shell[data-theme='dark'] .cycle-preview .cycle-preview-shift {
   color: #e1e3ed;

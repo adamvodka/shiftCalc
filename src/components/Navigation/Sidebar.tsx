@@ -1,14 +1,17 @@
 import { BarChart3, CalendarClock, CalendarDays } from 'lucide-react'
 import { Icon } from '../ui/Icon'
+import { CalendarShareAction } from '../Calendar/CalendarShareAction'
+import type { ScheduleState } from '../../types/schedule'
 
 type Page = 'calendar' | 'reports' | 'settings'
 
 interface Props {
   page: Page
   onNavigate: (page: Page) => void
+  schedule: ScheduleState
 }
 
-export function Sidebar({ page, onNavigate }: Props) {
+export function Sidebar({ page, onNavigate, schedule }: Props) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#" aria-label="ShiftCalc, strona główna">
@@ -45,6 +48,7 @@ export function Sidebar({ page, onNavigate }: Props) {
         </span>
         Zmiany
       </button>
+      <CalendarShareAction schedule={schedule} className="desktop-share-button" />
       <div className="sidebar-bottom">
         <div className="avatar">AW</div>
         <div>
