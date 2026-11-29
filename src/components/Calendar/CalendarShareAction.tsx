@@ -10,6 +10,8 @@ import { createCalendarShareUrl } from '../../features/sharing/calendarShare'
 interface Props {
   schedule: ScheduleState
   className?: string
+  onRequestClose?: () => void
+  menuItem?: boolean
 }
 
 function dateKey(date: Date) {
@@ -29,7 +31,12 @@ function addMonths(date: Date, count: number) {
   return new Date(date.getFullYear(), date.getMonth() + count, 1)
 }
 
-export function CalendarShareAction({ schedule, className = '' }: Props) {
+export function CalendarShareAction({
+  schedule,
+  className = '',
+  onRequestClose,
+  menuItem = false,
+}: Props) {
   const [open, setOpen] = useState(false)
   const [from, setFrom] = useState(() => monthStart(new Date()))
   const [to, setTo] = useState(() => monthStart(addMonths(new Date(), 2)))
@@ -38,6 +45,11 @@ export function CalendarShareAction({ schedule, className = '' }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const maxEnd = monthStart(addMonths(new Date(`${from}T12:00:00`), 11))
+
+  function closeShare() {
+    setOpen(false)
+    onRequestClose?.()
+  }
 
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -68,6 +80,7 @@ export function CalendarShareAction({ schedule, className = '' }: Props) {
         type="button"
         variant="secondary"
         className={`share-calendar-button ${className}`.trim()}
+        role={menuItem ? 'menuitem' : undefined}
         onClick={() => {
           setOpen(true)
           setError('')
@@ -76,7 +89,7 @@ export function CalendarShareAction({ schedule, className = '' }: Props) {
         <Icon icon={Share2} size={16} /> Udostępnij
       </Button>
       {open && (
-        <div className="dialog-backdrop share-backdrop" onClick={() => setOpen(false)}>
+        <div className="dialog-backdrop share-backdrop" onClick={closeShare}>
           <section
             className="share-calendar-dialog"
             role="dialog"
@@ -89,7 +102,7 @@ export function CalendarShareAction({ schedule, className = '' }: Props) {
               variant="icon"
               className="dialog-close"
               aria-label="Zamknij"
-              onClick={() => setOpen(false)}
+              onClick={closeShare}
             >
               ×
             </Button>

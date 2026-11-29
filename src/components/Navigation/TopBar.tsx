@@ -74,17 +74,15 @@ export function TopBar({
 
   return (
     <header className="topbar">
-      <button
-        type="button"
-        className="mobile-brand"
-        aria-label="ShiftCalc — przejdź do kalendarza"
-        onClick={() => navigate('calendar')}
-      >
-        <span className="mobile-brand-icon">
-          <Icon icon={CalendarDays} size={17} />
+      <div className="mobile-page-title">
+        <span className="mobile-page-title-icon">
+          <Icon
+            icon={page === 'calendar' ? CalendarDays : page === 'reports' ? BarChart3 : CalendarClock}
+            size={19}
+          />
         </span>
-        Shift<span>Calc</span>
-      </button>
+        <span>{page === 'calendar' ? 'Kalendarz' : page === 'reports' ? 'Raporty' : 'Zmiany'}</span>
+      </div>
       <div className="mobile-menu-wrap">
         <button
           type="button"
@@ -113,7 +111,14 @@ export function TopBar({
               onClick={(event) => event.stopPropagation()}
             >
               <div className="mobile-drawer-heading">
-                <strong>Menu</strong>
+                <strong className="mobile-drawer-brand">
+                  <span className="mobile-brand-icon">
+                    <Icon icon={CalendarDays} size={26} />
+                  </span>
+                  <span className="mobile-drawer-brand-name">
+                    Shift<span>Calc</span>
+                  </span>
+                </strong>
                 <button
                   type="button"
                   className="mobile-drawer-close"
@@ -124,6 +129,13 @@ export function TopBar({
                 </button>
               </div>
               <nav className="mobile-drawer-navigation" aria-label="Nawigacja">
+                <button
+                  type="button"
+                  className={page === 'calendar' ? 'selected' : ''}
+                  onClick={() => navigate('calendar')}
+                >
+                  <Icon icon={CalendarDays} size={18} /> Kalendarz
+                </button>
                 <button
                   type="button"
                   className={page === 'reports' ? 'selected' : ''}

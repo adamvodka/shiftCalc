@@ -6,7 +6,6 @@ import { Sidebar } from '../components/Navigation/Sidebar'
 import { TopBar } from '../components/Navigation/TopBar'
 import { ShiftEditor } from '../components/ShiftEditor/ShiftEditor'
 import { CalendarAddMenu } from '../components/Calendar/CalendarAddMenu'
-import { CalendarShareAction } from '../components/Calendar/CalendarShareAction'
 import {
   getStatutoryPolishHolidays,
   loadPolishHolidays,
@@ -259,7 +258,7 @@ function PersonalApp() {
           setCalendarAction(null)
         }}
       />
-      <main className="main-content">
+      <main className={`main-content${page === 'settings' ? ' settings-open' : ''}`}>
         <TopBar
           page={page}
           schedule={schedule}
@@ -274,20 +273,17 @@ function PersonalApp() {
         />
         {page === 'calendar' ? (
           <>
-            <section className="page-heading">
+            <section className="page-heading calendar-page-heading">
               <div>
                 <div className="eyebrow">TWÓJ GRAFIK</div>
                 <h1>Kalendarz</h1>
                 <p>Planuj służby i miej wszystko pod kontrolą.</p>
               </div>
               <div className="calendar-heading-actions">
-                <CalendarShareAction
-                  schedule={schedule}
-                  className="desktop-share-action"
-                />
                 <CalendarAddMenu
                   canAddRotation={schedule.rotations.length > 0}
                   floating
+                  schedule={schedule}
                   onAddShift={() => {
                     setRotationStart(null)
                     setCalendarAction('shift')
@@ -363,7 +359,9 @@ function PersonalApp() {
             holidays={activeHolidays}
           />
         ) : (
-          <SettingsPage schedule={schedule} onChange={setSchedule} />
+          <div className="settings-scroll-area">
+            <SettingsPage schedule={schedule} onChange={setSchedule} />
+          </div>
         )}
         {selectedDate && (
           <ShiftEditor

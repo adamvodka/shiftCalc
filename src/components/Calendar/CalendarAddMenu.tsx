@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Clock3, Plus, Repeat2 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
+import { CalendarShareAction } from './CalendarShareAction'
+import type { ScheduleState } from '../../types/schedule'
 
 interface Props {
   onAddShift: () => void
   onAddRotation: () => void
   canAddRotation: boolean
   floating?: boolean
+  schedule: ScheduleState
 }
 
 export function CalendarAddMenu({
@@ -15,6 +18,7 @@ export function CalendarAddMenu({
   onAddRotation,
   canAddRotation,
   floating = false,
+  schedule,
 }: Props) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -51,7 +55,10 @@ export function CalendarAddMenu({
         aria-label="Dodaj do kalendarza"
         onClick={() => setOpen((current) => !current)}
       >
-        <Icon icon={Plus} size={16} /> Dodaj
+        <span className="add-trigger-icon">
+          <Icon icon={Plus} size={16} />
+        </span>
+        Dodaj
       </Button>
       {open && (
         <div className="calendar-add-options" role="menu">
@@ -92,6 +99,12 @@ export function CalendarAddMenu({
               <small>Przypisz cykl do zakresu dat</small>
             </span>
           </Button>
+          <CalendarShareAction
+            schedule={schedule}
+            className="share-add-option"
+            menuItem
+            onRequestClose={() => setOpen(false)}
+          />
         </div>
       )}
     </div>

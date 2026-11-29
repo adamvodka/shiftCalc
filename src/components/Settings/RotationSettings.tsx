@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { DatePicker } from '../ui/DatePicker'
+import { Icon } from '../ui/Icon'
 import { hasPlanConflict } from '../../features/schedule/scheduleEngine'
 import type {
   Rotation,
@@ -26,11 +28,15 @@ function localDateString() {
 
 function shiftCycle(rotation: Rotation, schedule: ScheduleState) {
   return rotation.steps.map((step) => {
-    if (step.type === 'off') return 'Wolne'
-    return (
-      schedule.shiftDefinitions.find((definition) => definition.id === step.shiftId)
-        ?.name ?? 'Brak zmiany'
+    if (step.type === 'off') return { name: 'Wolne', color: undefined, off: true }
+    const definition = schedule.shiftDefinitions.find(
+      (candidate) => candidate.id === step.shiftId,
     )
+    return {
+      name: definition?.name ?? 'Brak zmiany',
+      color: definition?.color,
+      off: false,
+    }
   })
 }
 
@@ -247,7 +253,20 @@ export function RotationSettings({ schedule, onChange }: Props) {
               <strong>{rotation.name}</strong>
               <div className="cycle-preview">
                 {shiftCycle(rotation, schedule).map((step, index) => (
-                  <span key={`${rotation.id}-${index}`}>{step}</span>
+                  <span
+                    className={step.off ? 'cycle-preview-off' : 'cycle-preview-shift'}
+                    key={`${rotation.id}-${index}`}
+                    style={
+                      step.color
+                        ? {
+                            borderLeftColor: step.color,
+                            backgroundColor: `${step.color}24`,
+                          }
+                        : undefined
+                    }
+                  >
+                    {step.name}
+                  </span>
                 ))}
               </div>
             </div>
@@ -304,7 +323,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
                   disabled={index === 0}
                   onClick={() => moveStep(index, -1)}
                 >
-                  ↑
+                  <Icon icon={ArrowUp} size={16} />
                 </button>
                 <button
                   type="button"
@@ -313,7 +332,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
                   disabled={index === draft.steps.length - 1}
                   onClick={() => moveStep(index, 1)}
                 >
-                  ↓
+                  <Icon icon={ArrowDown} size={16} />
                 </button>
                 <button
                   type="button"
@@ -327,7 +346,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
                     })
                   }
                 >
-                  ×
+                  <Icon icon={X} size={16} />
                 </button>
               </div>
             ))}

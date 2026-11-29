@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ShiftDefinition } from '../../types/schedule'
 import { Button } from '../ui/Button'
+import { CalendarPicker } from '../Calendar/CalendarPicker'
 
 interface Props {
   date: string
@@ -67,20 +68,22 @@ export function ShiftEditor({
             {holiday}
           </p>
         )}
-        <label>
-          Służba
-          <select
+        <div className="shift-dialog-field">
+          <span>Służba</span>
+          <CalendarPicker
+            label="Służba"
             value={selectedShiftId}
-            onChange={(event) => setSelectedShiftId(event.target.value)}
-          >
-            <option value="">Wolne · bez oznaczenia w kalendarzu</option>
-            {definitions.map((definition) => (
-              <option value={definition.id} key={definition.id}>
-                {definition.name} · {definition.startTime}–{definition.endTime}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={[
+              { value: '', label: 'Wolne · bez oznaczenia w kalendarzu' },
+              ...definitions.map((definition) => ({
+                value: definition.id,
+                label: `${definition.name} · ${definition.startTime}–${definition.endTime}`,
+              })),
+            ]}
+            onChange={setSelectedShiftId}
+            matchTriggerWidth
+          />
+        </div>
         <label className="compensatory-toggle">
           <input
             type="checkbox"
