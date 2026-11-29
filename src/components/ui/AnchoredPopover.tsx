@@ -76,6 +76,12 @@ export function AnchoredPopover({
         popoverRef.current?.contains(event.target)
       )
         return
+      if (
+        event.target instanceof Element &&
+        event.target.closest<HTMLElement>('[data-popover-parent]')?.dataset
+          .popoverParent === className
+      )
+        return
       onDismiss()
     }
     const dismissOnEscape = (event: KeyboardEvent) => {

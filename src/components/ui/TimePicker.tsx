@@ -29,9 +29,15 @@ export function TimePicker({ label, value, onChange }: Props) {
   useEffect(() => {
     if (!open) return
     function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
-        setOpen(false)
-      }
+      if (!(event.target instanceof Node) || rootRef.current?.contains(event.target))
+        return
+      if (
+        event.target instanceof Element &&
+        event.target.closest<HTMLElement>('[data-popover-parent]')?.dataset
+          .popoverParent === 'time-picker-popover'
+      )
+        return
+      setOpen(false)
     }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') setOpen(false)
@@ -72,6 +78,7 @@ export function TimePicker({ label, value, onChange }: Props) {
             value={hour}
             options={hourOptions}
             onChange={(nextHour) => updateTime(nextHour, minute)}
+            portalParent="time-picker-popover"
           />
           <span className="time-picker-separator" aria-hidden="true">
             :
@@ -82,6 +89,7 @@ export function TimePicker({ label, value, onChange }: Props) {
             value={minute}
             options={minuteOptions}
             onChange={(nextMinute) => updateTime(hour, nextMinute)}
+            portalParent="time-picker-popover"
           />
         </div>
       )}

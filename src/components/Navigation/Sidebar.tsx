@@ -49,13 +49,6 @@ export function Sidebar({ page, onNavigate, schedule }: Props) {
         Zmiany
       </button>
       <CalendarShareAction schedule={schedule} className="desktop-share-button" />
-      <div className="sidebar-bottom">
-        <div className="avatar">AW</div>
-        <div>
-          <strong>Mój grafik</strong>
-          <small>Zapisany na tym urządzeniu</small>
-        </div>
-      </div>
     </aside>
   )
 }

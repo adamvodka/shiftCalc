@@ -16,6 +16,7 @@ interface Props<T extends string | number> {
   onChange: (value: T) => void
   className?: string
   matchTriggerWidth?: boolean
+  portalParent?: 'date-picker-popover' | 'time-picker-popover'
 }
 
 interface PopupPosition {
@@ -33,6 +34,7 @@ export function CalendarPicker<T extends string | number>({
   onChange,
   className = '',
   matchTriggerWidth = false,
+  portalParent,
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [popupPosition, setPopupPosition] = useState<PopupPosition | null>(null)
@@ -40,7 +42,7 @@ export function CalendarPicker<T extends string | number>({
   const optionsRef = useRef<HTMLDivElement>(null)
   const selected = options.find((option) => option.value === value)
   const isYearPicker = className.split(/\s+/).includes('year-select')
-  const isTimePicker = Boolean(rootRef.current?.closest('.time-picker-part'))
+  const isTimePicker = portalParent === 'time-picker-popover'
 
   function updatePopupPosition() {
     const trigger = rootRef.current?.querySelector<HTMLButtonElement>(
@@ -54,7 +56,8 @@ export function CalendarPicker<T extends string | number>({
     const estimatedHeight = isYearPicker ? 220 : 440
     const availableAbove = rect.top - viewportPadding - gap
     const availableBelow = window.innerHeight - rect.bottom - viewportPadding - gap
-    const openAbove = availableBelow < Math.min(estimatedHeight, 240) && availableAbove > availableBelow
+    const openAbove =
+      availableBelow < Math.min(estimatedHeight, 240) && availableAbove > availableBelow
     const maxHeight = Math.max(
       100,
       Math.min(estimatedHeight, openAbove ? availableAbove : availableBelow),
@@ -66,7 +69,10 @@ export function CalendarPicker<T extends string | number>({
     const theme = rootRef.current?.closest<HTMLElement>('[data-theme]')?.dataset.theme
 
     setPopupPosition({
-      left: Math.max(viewportPadding, Math.min(left, window.innerWidth - width - viewportPadding)),
+      left: Math.max(
+        viewportPadding,
+        Math.min(left, window.innerWidth - width - viewportPadding),
+      ),
       top: Math.max(viewportPadding, top),
       maxHeight,
       width: matchTriggerWidth ? width : undefined,
@@ -145,6 +151,7 @@ export function CalendarPicker<T extends string | number>({
             aria-label={label}
             ref={optionsRef}
             data-theme={popupPosition.theme}
+            data-popover-parent={portalParent}
             style={{
               position: 'fixed',
               zIndex: 100,

@@ -77,11 +77,19 @@ export function TopBar({
       <div className="mobile-page-title">
         <span className="mobile-page-title-icon">
           <Icon
-            icon={page === 'calendar' ? CalendarDays : page === 'reports' ? BarChart3 : CalendarClock}
+            icon={
+              page === 'calendar'
+                ? CalendarDays
+                : page === 'reports'
+                  ? BarChart3
+                  : CalendarClock
+            }
             size={19}
           />
         </span>
-        <span>{page === 'calendar' ? 'Kalendarz' : page === 'reports' ? 'Raporty' : 'Zmiany'}</span>
+        <span>
+          {page === 'calendar' ? 'Kalendarz' : page === 'reports' ? 'Raporty' : 'Zmiany'}
+        </span>
       </div>
       <div className="mobile-menu-wrap">
         <button
@@ -164,13 +172,6 @@ export function TopBar({
                   className="drawer-share-button"
                 />
               </nav>
-              <div className="mobile-menu-profile">
-                <div className="avatar">AW</div>
-                <div>
-                  <strong>Mój grafik</strong>
-                  <small>Zapisany na tym urządzeniu</small>
-                </div>
-              </div>
             </aside>
           </div>
         )}
@@ -187,7 +188,6 @@ export function TopBar({
         >
           <Icon icon={Settings} size={18} />
         </button>
-        <div className="avatar small-avatar desktop-avatar">AW</div>
       </div>
       {settingsMounted && (
         <AppSettingsPage

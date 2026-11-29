@@ -104,6 +104,7 @@ export function DatePicker({
               value: index,
             }))}
             onChange={(nextMonth) => setVisibleMonth(new Date(year, nextMonth, 1))}
+            portalParent="date-picker-popover"
           />
           <CalendarPicker
             label="Rok"
@@ -111,6 +112,7 @@ export function DatePicker({
             value={year}
             options={years.map((option) => ({ label: String(option), value: option }))}
             onChange={(nextYear) => setVisibleMonth(new Date(nextYear, month, 1))}
+            portalParent="date-picker-popover"
           />
           <Button
             type="button"
