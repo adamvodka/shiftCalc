@@ -93,8 +93,8 @@ export function AppSettingsPage({
         </div>
         <footer className="app-settings-drawer-footer">
           {tab === 'appearance'
-            ? 'Preferencje widoku zapisują się na tym urządzeniu.'
-            : 'Kopie są tworzone tylko na Twoje żądanie.'}
+            ? 'Ustawienia wyglądu są zapisane lokalnie.'
+            : 'Kopie tworzysz na własne żądanie.'}
         </footer>
       </aside>
     </div>

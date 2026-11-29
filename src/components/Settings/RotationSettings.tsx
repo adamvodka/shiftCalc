@@ -26,6 +26,15 @@ function localDateString() {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 }
 
+function formatDate(date: string) {
+  const [year, month, day] = date.split('-').map(Number)
+  return new Intl.DateTimeFormat('pl-PL', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(year, month - 1, day))
+}
+
 function shiftCycle(rotation: Rotation, schedule: ScheduleState) {
   return rotation.steps.map((step) => {
     if (step.type === 'off') return { name: 'Wolne', color: undefined, off: true }
@@ -53,6 +62,13 @@ function countWorkDays(steps: RotationStep[], startDate: string, endDate: string
     .slice(0, remainingDays)
     .filter((step) => step.type === 'shift').length
   return fullCycles * perCycle + remainingWorkDays
+}
+
+function shiftCountLabel(count: number) {
+  if (count === 1) return '1 służba'
+  const lastTwo = count % 100
+  const last = count % 10
+  return `${count} ${last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14) ? 'służby' : 'służb'}`
 }
 
 export function RotationSettings({ schedule, onChange }: Props) {
@@ -210,7 +226,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
       <div className="settings-intro">
         <div>
           <h2>Rotacje</h2>
-          <p>Ułóż cykl, a potem przypisz go do wybranego zakresu dat.</p>
+          <p>Ustal kolejność zmian i dni wolnych.</p>
         </div>
         {!draft && (
           <button
@@ -244,7 +260,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
         </p>
       )}
       {schedule.shiftDefinitions.length === 0 && (
-        <p className="empty-state">Najpierw dodaj rodzaj zmiany w zakładce „Zmiany”.</p>
+        <p className="empty-state">Dodaj zmianę, aby utworzyć pierwszą rotację.</p>
       )}
       <div className="rotation-list">
         {schedule.rotations.map((rotation) => (
@@ -314,7 +330,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
                       {definition.name} · {definition.startTime}–{definition.endTime}
                     </option>
                   ))}
-                  <option value="off">Wolne · puste w kalendarzu</option>
+                  <option value="off">Wolne</option>
                 </select>
                 <button
                   type="button"
@@ -411,7 +427,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
           </div>
           {selectedRotation && preview !== null && (
             <p className="form-hint">
-              Podgląd:{' '}
+              Cykl: {' '}
               {selectedRotation.steps
                 .map((step) =>
                   step.type === 'off'
@@ -420,8 +436,8 @@ export function RotationSettings({ schedule, onChange }: Props) {
                         ?.name ?? 'Brak zmiany'),
                 )
                 .join(' → ')}
-              . W tym zakresie pojawi się {preview} {preview === 1 ? 'służba' : 'służb'};
-              dni wolne pozostaną puste.
+              {' · '}
+              {shiftCountLabel(preview)} w wybranym zakresie.
             </p>
           )}
           <div className="dialog-actions">
@@ -442,7 +458,7 @@ export function RotationSettings({ schedule, onChange }: Props) {
                     )?.name ?? 'Usunięta rotacja'}
                   </strong>
                   <small>
-                    {plan.startDate} — {plan.endDate}
+                    {formatDate(plan.startDate)} — {formatDate(plan.endDate)}
                   </small>
                 </span>
                 <div className="plan-actions">

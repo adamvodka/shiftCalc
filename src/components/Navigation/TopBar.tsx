@@ -167,8 +167,8 @@ export function TopBar({
               <div className="mobile-menu-profile">
                 <div className="avatar">AW</div>
                 <div>
-                  <strong>Moje konto</strong>
-                  <small>Dane zapisane lokalnie</small>
+                  <strong>Mój grafik</strong>
+                  <small>Zapisany na tym urządzeniu</small>
                 </div>
               </div>
             </aside>
@@ -178,7 +178,7 @@ export function TopBar({
       <div className="top-actions">
         <span className="offline">
           <i />
-          Tryb offline gotowy
+          Grafik zapisany lokalnie
         </span>
         <button
           className="icon-button"

@@ -46,7 +46,7 @@ export function CalendarDayCell({
       variant="day"
       className={className}
       type="button"
-      aria-label={`${date}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}${isCompensatoryDay ? ', Wysadka' : ''}`}
+      aria-label={`${date}${shift ? `, ${shift.name} ${shift.startTime}–${shift.endTime}` : ', wolne'}${holiday ? `, ${holiday}` : ''}${isCompensatoryDay ? ', odbiór nadgodzin' : ''}`}
       onClick={onSelect ? () => onSelect(date) : undefined}
     >
       <span className="date-header">
@@ -61,9 +61,9 @@ export function CalendarDayCell({
         {isCompensatoryDay && (
           <span
             className="compensatory-indicator"
-            title="Wysadka"
+            title="Odbiór nadgodzin"
             role="img"
-            aria-label="Wysadka"
+            aria-label="Odbiór nadgodzin"
           >
             <Icon icon={CircleArrowDown} size={14} />
           </span>

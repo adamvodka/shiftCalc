@@ -221,7 +221,7 @@ function PersonalApp() {
         : (schedule.rotations[0]?.id ?? ''),
     )
     setRotationStart(null)
-    setRotationError('Wybierz rotację, a potem kliknij pierwszy i ostatni dzień zakresu.')
+    setRotationError('Wybierz rotację i zaznacz pierwszy oraz ostatni dzień zakresu.')
     setCalendarAction('rotation')
   }
 
@@ -258,7 +258,9 @@ function PersonalApp() {
           setCalendarAction(null)
         }}
       />
-      <main className={`main-content${page === 'settings' ? ' settings-open' : ''}`}>
+      <main
+        className={`main-content${page === 'settings' ? ' settings-open' : page === 'reports' ? ' reports-open' : ''}`}
+      >
         <TopBar
           page={page}
           schedule={schedule}
@@ -277,7 +279,7 @@ function PersonalApp() {
               <div>
                 <div className="eyebrow">TWÓJ GRAFIK</div>
                 <h1>Kalendarz</h1>
-                <p>Planuj służby i miej wszystko pod kontrolą.</p>
+                <p>Zaplanuj swój grafik służb.</p>
               </div>
               <div className="calendar-heading-actions">
                 <CalendarAddMenu
@@ -295,7 +297,7 @@ function PersonalApp() {
             {calendarAction && (
               <section className="calendar-action-panel" aria-live="polite">
                 {calendarAction === 'shift' ? (
-                  <p>Kliknij dzień, w którym chcesz dodać lub zmienić służbę.</p>
+                  <p>Wybierz dzień, który chcesz zmienić.</p>
                 ) : (
                   <>
                     <label>
@@ -306,7 +308,7 @@ function PersonalApp() {
                           setRotationId(event.target.value)
                           setRotationStart(null)
                           setRotationError(
-                            'Wybierz pierwszy, a potem ostatni dzień zakresu.',
+                    'Zaznacz pierwszy i ostatni dzień zakresu.',
                           )
                         }}
                       >
@@ -350,14 +352,16 @@ function PersonalApp() {
             />
           </>
         ) : page === 'reports' ? (
-          <ReportsPage
-            month={month}
-            onMonthChange={setMonth}
-            report={report}
-            compensatoryDays={compensatoryDaysThisMonth}
-            shifts={monthShifts}
-            holidays={activeHolidays}
-          />
+          <div className="reports-scroll-area">
+            <ReportsPage
+              month={month}
+              onMonthChange={setMonth}
+              report={report}
+              compensatoryDays={compensatoryDaysThisMonth}
+              shifts={monthShifts}
+              holidays={activeHolidays}
+            />
+          </div>
         ) : (
           <div className="settings-scroll-area">
             <SettingsPage schedule={schedule} onChange={setSchedule} />

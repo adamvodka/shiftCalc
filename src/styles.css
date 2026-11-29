@@ -145,7 +145,8 @@ body {
   padding: 0 46px 22px;
   min-width: 0;
 }
-.main-content.settings-open {
+.main-content.settings-open,
+.main-content.reports-open {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
@@ -154,10 +155,12 @@ body {
   overflow: hidden;
   padding-bottom: 0;
 }
-.settings-open .topbar {
+.settings-open .topbar,
+.reports-open .topbar {
   flex: 0 0 76px;
 }
-.settings-scroll-area {
+.settings-scroll-area,
+.reports-scroll-area {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -166,10 +169,12 @@ body {
   scrollbar-color: var(--line) transparent;
   padding-bottom: 22px;
 }
-.settings-scroll-area::-webkit-scrollbar {
+.settings-scroll-area::-webkit-scrollbar,
+.reports-scroll-area::-webkit-scrollbar {
   width: 8px;
 }
-.settings-scroll-area::-webkit-scrollbar-thumb {
+.settings-scroll-area::-webkit-scrollbar-thumb,
+.reports-scroll-area::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 99px;
   background: var(--line);
@@ -2081,7 +2086,8 @@ select:focus-visible {
     justify-content: space-between;
     gap: 8px;
   }
-  .settings-open .topbar {
+  .settings-open .topbar,
+  .reports-open .topbar {
     height: 58px;
     flex-basis: 58px;
   }
@@ -2164,6 +2170,9 @@ select:focus-visible {
   }
   .settings-scroll-area {
     padding-bottom: 15px;
+  }
+  .reports-scroll-area {
+    padding: 14px 0 15px;
   }
   .mobile-brand {
     display: inline-flex;
@@ -2511,12 +2520,23 @@ select:focus-visible {
     font-size: 10px;
   }
   .report-metrics {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
   }
   .report-metric {
-    min-height: 80px;
-    padding: 12px;
+    min-height: 74px;
+    padding: 9px;
+  }
+  .report-metric strong {
+    font-size: 18px;
+    margin: 4px 0 2px;
+  }
+  .report-metric > span {
+    font-size: 9px;
+  }
+  .report-metric small {
+    font-size: 8px;
+    line-height: 1.35;
   }
   .holiday-report-row {
     grid-template-columns: 1fr auto;

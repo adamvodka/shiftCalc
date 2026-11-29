@@ -91,10 +91,7 @@ export function ShiftEditor({
             onChange={(event) => setCompensatoryDay(event.target.checked)}
           />
           <span>
-            <strong>Wysadka</strong>
-            <small>
-              Oznaczenie dnia odbioru nadgodzin; na razie nie zmienia raportu godzin.
-            </small>
+            <strong>Odbiór nadgodzin</strong>
           </span>
         </label>
         <div className="dialog-actions">

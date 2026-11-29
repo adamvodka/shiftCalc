@@ -106,11 +106,11 @@ export function CalendarShareAction({
             >
               ×
             </Button>
-            <div className="eyebrow">TYLKO DO ODCZYTU</div>
+            <div className="eyebrow">PODGLĄD GRAFIKU</div>
             <h2 id="share-calendar-title">Udostępnij kalendarz</h2>
             <p className="share-description">
-              Wybierz miesiące. Link obejmie je w całości i pokaże dni, służby oraz święta
-              — bez raportów, ustawień i oznaczeń Wysadek.
+              Udostępniony kalendarz obejmie cały wybrany zakres i pokaże zaplanowane służby
+              oraz święta.
             </p>
             <form className="share-range-form" onSubmit={generate}>
               <label>
@@ -141,8 +141,8 @@ export function CalendarShareAction({
                 />
               </label>
               <p className="share-warning">
-                Każdy, kto otrzyma link, będzie mógł zobaczyć ten grafik. Link zawiera
-                migawkę i nie aktualizuje się po zmianach.
+                Każda osoba z linkiem zobaczy ten grafik. Udostępniony widok nie aktualizuje
+                się po zmianach.
               </p>
               <Button
                 type="submit"

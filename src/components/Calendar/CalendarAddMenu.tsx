@@ -77,7 +77,7 @@ export function CalendarAddMenu({
             </span>
             <span>
               <strong>Dodaj zmianę</strong>
-              <small>Wybierz dzień w kalendarzu</small>
+              <small>Wskaż dzień w kalendarzu</small>
             </span>
           </Button>
           <Button
@@ -96,7 +96,7 @@ export function CalendarAddMenu({
             </span>
             <span>
               <strong>Dodaj rotację</strong>
-              <small>Przypisz cykl do zakresu dat</small>
+              <small>Wybierz zakres dat</small>
             </span>
           </Button>
           <CalendarShareAction

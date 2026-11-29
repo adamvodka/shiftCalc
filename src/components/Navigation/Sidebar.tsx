@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, CalendarDays, MoreHorizontal } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarDays } from 'lucide-react'
 import { Icon } from '../ui/Icon'
 
 type Page = 'calendar' | 'reports' | 'settings'
@@ -17,7 +17,7 @@ export function Sidebar({ page, onNavigate }: Props) {
           shift<span className="brand-accent">calc</span>
         </span>
       </a>
-      <div className="side-label">PRZESTRZEŃ</div>
+      <div className="side-label">MENU</div>
       <button
         className={`nav-item${page === 'calendar' ? ' active' : ''}`}
         onClick={() => onNavigate('calendar')}
@@ -48,12 +48,9 @@ export function Sidebar({ page, onNavigate }: Props) {
       <div className="sidebar-bottom">
         <div className="avatar">AW</div>
         <div>
-          <strong>Moje konto</strong>
-          <small>Dane zapisane lokalnie</small>
+          <strong>Mój grafik</strong>
+          <small>Zapisany na tym urządzeniu</small>
         </div>
-        <span className="more">
-          <Icon icon={MoreHorizontal} size={18} />
-        </span>
       </div>
     </aside>
   )

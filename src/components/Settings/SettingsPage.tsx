@@ -16,7 +16,7 @@ export function SettingsPage({ schedule, onChange }: Props) {
         <div>
           <div className="eyebrow">PERSONALIZACJA</div>
           <h1>Zmiany</h1>
-          <p>Dopasuj zmiany i rotacje do swojego systemu pracy.</p>
+          <p>Ustaw rodzaje zmian i ułóż rotacje.</p>
         </div>
       </section>
       <div className="settings-tabs" role="tablist" aria-label="Ustawienia grafiku">

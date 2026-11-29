@@ -19,6 +19,14 @@ const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('pl-PL', { month: 'long' }).format(new Date(2020, index, 1)),
 )
 
+function plannedShiftLabel(count: number) {
+  if (count === 1) return '1 zaplanowana służba'
+  const lastTwo = count % 100
+  const last = count % 10
+  const few = last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)
+  return `${count} ${few ? 'zaplanowane służby' : 'zaplanowanych służb'}`
+}
+
 export function ReportsPage({
   month,
   onMonthChange,
@@ -45,7 +53,7 @@ export function ReportsPage({
         <div>
           <div className="eyebrow">PODSUMOWANIE GRAFIKU</div>
           <h1>Raporty</h1>
-          <p>Planowane godziny i służby w wybranym miesiącu.</p>
+          <p>Miesięczne zestawienie służb i godzin.</p>
         </div>
       </section>
       <section className="report-card">
@@ -85,13 +93,13 @@ export function ReportsPage({
               <Icon icon={ChevronRight} size={18} />
             </Button>
           </div>
-          <span className="report-basis">Pełny etat · okres 1. do końca miesiąca</span>
+          <span className="report-basis">Pełny etat · miesiąc kalendarzowy</span>
         </div>
         <div className="report-metrics">
           <article className="report-metric primary-metric">
             <span>Godziny w grafiku</span>
             <strong>{report.plannedHours} h</strong>
-            <small>{report.shiftCount} zaplanowanych służb</small>
+            <small>{plannedShiftLabel(report.shiftCount)}</small>
           </article>
           <article className="report-metric">
             <span>Wymiar miesiąca</span>
@@ -101,24 +109,23 @@ export function ReportsPage({
           <article
             className={`report-metric ${report.plannedDifference > 0 ? 'positive-metric' : report.plannedDifference < 0 ? 'negative-metric' : ''}`}
           >
-            <span>Nadwyżka planu</span>
+            <span>Bilans godzin</span>
             <strong>
               {report.plannedDifference > 0 ? '+' : ''}
               {report.plannedDifference} h
             </strong>
-            <small>plan minus wymiar</small>
+            <small>Plan względem wymiaru</small>
           </article>
           <article className="report-metric compensatory-metric">
-            <span>Wysadki</span>
+            <span>Dni odbioru</span>
             <strong>
               {compensatoryDays} {compensatoryDays === 1 ? 'dzień' : 'dni'}
             </strong>
-            <small>oznaczone w tym miesiącu · bez wpływu na godziny</small>
+            <small>Dni oznaczone w tym miesiącu</small>
           </article>
         </div>
         <p className="report-note">
-          To porównanie planu z miesięcznym wymiarem czasu pracy, nie ewidencja
-          rzeczywiście przepracowanych godzin ani rozliczenie wynagrodzenia.
+          Raport pokazuje zaplanowane godziny, a nie faktyczny czas pracy.
         </p>
       </section>
       <section className="report-secondary-grid">
@@ -151,20 +158,20 @@ export function ReportsPage({
         <article className="report-card breakdown-card">
           <h2>Weekend i święta</h2>
           <div className="special-hours">
-            <span>Zmiany rozpoczęte w weekend</span>
+            <span>Służby rozpoczęte w weekend</span>
             <strong>
               {report.weekendShiftCount} · {report.weekendHours} h
             </strong>
           </div>
           <div className="special-hours">
-            <span>Zmiany rozpoczęte w święto</span>
+            <span>Służby rozpoczęte w święto</span>
             <strong>
               {report.holidayShiftCount} · {report.holidayHours} h
             </strong>
           </div>
           <p className="report-note compact-note">
-            Cała zmiana jest przypisana do dnia, w którym się rozpoczyna. Nocna zmiana
-            rozpoczęta w święto liczy pełne 12 godzin jako świąteczna.
+            Cała służba jest przypisana do dnia rozpoczęcia. Służba rozpoczęta w święto
+            w całości liczy się jako świąteczna.
           </p>
         </article>
       </section>

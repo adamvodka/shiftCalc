@@ -237,11 +237,6 @@ export function Calendar({
             Święto
           </span>
         </div>
-        <span className="demo-note">
-          {readOnly
-            ? 'Udostępniony widok kalendarza'
-            : 'Kliknij dzień, aby dodać lub zmienić służbę'}
-        </span>
       </div>
     </section>
   )

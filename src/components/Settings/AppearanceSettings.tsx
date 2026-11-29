@@ -17,9 +17,7 @@ export function AppearanceSettings({ preferences, onChange }: Props) {
       <div className="settings-intro">
         <div>
           <h2>Wygląd kalendarza</h2>
-          <p>
-            Dostosuj widok do swoich preferencji. Zmiany zapisują się na tym urządzeniu.
-          </p>
+          <p>Dostosuj wygląd i widok kalendarza.</p>
         </div>
       </div>
       <label className="preference-row">
@@ -28,7 +26,7 @@ export function AppearanceSettings({ preferences, onChange }: Props) {
         </span>
         <span className="preference-copy">
           <strong>Tryb ciemny</strong>
-          <small>Przyciemnia kalendarz, raporty i ustawienia.</small>
+          <small>Włącza ciemną kolorystykę aplikacji.</small>
         </span>
         <input
           type="checkbox"
@@ -42,7 +40,7 @@ export function AppearanceSettings({ preferences, onChange }: Props) {
         </span>
         <span className="preference-copy">
           <strong>Numery tygodni</strong>
-          <small>Pokazuje numer tygodnia ISO przy każdym wierszu kalendarza.</small>
+          <small>Wyświetla numery tygodni w kalendarzu.</small>
         </span>
         <input
           type="checkbox"

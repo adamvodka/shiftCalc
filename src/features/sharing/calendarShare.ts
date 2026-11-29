@@ -40,32 +40,151 @@ function decodeBase64Url(value: string) {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0))
 }
 
+function dateOffset(date: string, from: string) {
+  return (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000
+}
+
+function dateFromOffset(offset: number, from: string) {
+  return new Date(Date.parse(`${from}T00:00:00Z`) + offset * 86_400_000)
+    .toISOString()
+    .slice(0, 10)
+}
+
+function compactSnapshot(snapshot: SharedCalendarSnapshot) {
+  const definitions: Array<[string, ShiftKind, string, string, string]> = []
+  const definitionIndices = new Map<string, number>()
+  const shifts: Array<[number, number]> = snapshot.shifts.map((shift) => {
+    const definition: [string, ShiftKind, string, string, string] = [
+      shift.name,
+      shift.kind,
+      shift.startTime,
+      shift.endTime,
+      shift.color,
+    ]
+    const signature = JSON.stringify(definition)
+    let definitionIndex = definitionIndices.get(signature)
+    if (definitionIndex === undefined) {
+      definitionIndex = definitions.length
+      definitionIndices.set(signature, definitionIndex)
+      definitions.push(definition)
+    }
+    return [dateOffset(shift.date, snapshot.from), definitionIndex]
+  })
+  const holidays: Array<[number, string]> = snapshot.holidays.map((holiday) => [
+    dateOffset(holiday.date, snapshot.from),
+    holiday.name,
+  ])
+  return [2, snapshot.from, snapshot.to, definitions, shifts, holidays]
+}
+
+function expandCompactSnapshot(value: unknown): SharedCalendarSnapshot | null {
+  if (!Array.isArray(value) || value.length !== 6 || value[0] !== 2) return null
+  const [, from, to, rawDefinitions, rawShifts, rawHolidays] = value
+  if (
+    !isDateKey(from) ||
+    !isDateKey(to) ||
+    from > to ||
+    !Array.isArray(rawDefinitions) ||
+    !Array.isArray(rawShifts) ||
+    rawShifts.length > 5000 ||
+    !Array.isArray(rawHolidays) ||
+    rawHolidays.length > 5000
+  ) {
+    return null
+  }
+
+  const definitions: Array<Omit<SharedShift, 'date'>> = []
+  for (const rawDefinition of rawDefinitions) {
+    if (!Array.isArray(rawDefinition) || rawDefinition.length !== 5) return null
+    const [name, kind, startTime, endTime, color] = rawDefinition
+    if (
+      typeof name !== 'string' ||
+      !isShiftKind(kind) ||
+      typeof startTime !== 'string' ||
+      typeof endTime !== 'string' ||
+      typeof color !== 'string'
+    ) {
+      return null
+    }
+    definitions.push({
+      name,
+      kind,
+      startTime,
+      endTime,
+      color,
+    })
+  }
+
+  const shifts: SharedShift[] = []
+  const maxOffset = dateOffset(to, from)
+  for (const rawShift of rawShifts) {
+    if (!Array.isArray(rawShift) || rawShift.length !== 2) return null
+    const [offset, definitionIndex] = rawShift
+    if (
+      typeof offset !== 'number' ||
+      !Number.isInteger(offset) ||
+      offset < 0 ||
+      offset > maxOffset ||
+      typeof definitionIndex !== 'number' ||
+      !Number.isInteger(definitionIndex)
+    ) {
+      return null
+    }
+    const definition = definitions[definitionIndex]
+    if (!definition) return null
+    shifts.push({ date: dateFromOffset(offset, from), ...definition })
+  }
+
+  const holidays: Holiday[] = []
+  for (const rawHoliday of rawHolidays) {
+    if (!Array.isArray(rawHoliday) || rawHoliday.length !== 2) return null
+    const [offset, name] = rawHoliday
+    if (
+      typeof offset !== 'number' ||
+      !Number.isInteger(offset) ||
+      offset < 0 ||
+      offset > maxOffset ||
+      typeof name !== 'string'
+    ) {
+      return null
+    }
+    holidays.push({ date: dateFromOffset(offset, from), name })
+  }
+
+  return { version: 1, from, to, shifts, holidays }
+}
+
 async function encodePayload(snapshot: SharedCalendarSnapshot) {
-  const bytes = new TextEncoder().encode(JSON.stringify(snapshot))
-  if ('CompressionStream' in window) {
+  const bytes = new TextEncoder().encode(JSON.stringify(compactSnapshot(snapshot)))
+  if ('CompressionStream' in window && typeof Blob.prototype.stream === 'function') {
     const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))
     const compressed = new Uint8Array(await new Response(stream).arrayBuffer())
-    return `g.${encodeBase64Url(compressed)}`
+    return `g2.${encodeBase64Url(compressed)}`
   }
-  return `j.${encodeBase64Url(bytes)}`
+  return `j2.${encodeBase64Url(bytes)}`
 }
 
 async function decodePayload(value: string): Promise<unknown> {
   const [encoding, content] = value.split('.', 2)
-  if (!content || (encoding !== 'g' && encoding !== 'j')) {
+  if (!content || !['g', 'j', 'g2', 'j2'].includes(encoding)) {
     throw new Error('Niepoprawny format linku kalendarza.')
   }
   const bytes = decodeBase64Url(content)
-  if (encoding === 'g') {
-    if (!('DecompressionStream' in window)) {
+  if (encoding === 'g' || encoding === 'g2') {
+    if (
+      !('DecompressionStream' in window) ||
+      typeof Blob.prototype.stream !== 'function'
+    ) {
       throw new Error(
         'Ta przeglądarka nie obsługuje tego linku. Otwórz go w aktualnej wersji Safari lub Chrome.',
       )
     }
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-    return JSON.parse(await new Response(stream).text()) as unknown
+    const parsed: unknown = JSON.parse(await new Response(stream).text())
+    return encoding === 'g2' ? (expandCompactSnapshot(parsed) ?? parsed) : parsed
   }
-  return JSON.parse(new TextDecoder().decode(bytes)) as unknown
+  const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes))
+  return encoding === 'j2' ? (expandCompactSnapshot(parsed) ?? parsed) : parsed
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -81,6 +200,10 @@ function isDateKey(value: unknown): value is string {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   )
+}
+
+function isShiftKind(value: unknown): value is ShiftKind {
+  return value === 'day' || value === 'night' || value === 'custom'
 }
 
 function isSharedSnapshot(value: unknown): value is SharedCalendarSnapshot {

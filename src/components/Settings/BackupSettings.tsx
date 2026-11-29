@@ -27,7 +27,17 @@ interface PendingRestore {
 }
 
 function summary(schedule: ScheduleState) {
-  return `${schedule.shiftDefinitions.length} rodzajów zmian, ${schedule.rotations.length} rotacji i ${schedule.plans.length} zakresów`
+  const count = (value: number, one: string, few: string, many: string) => {
+    const lastTwo = value % 100
+    const last = value % 10
+    const form = lastTwo >= 12 && lastTwo <= 14 ? many : last >= 2 && last <= 4 ? few : many
+    return `${value} ${value === 1 ? one : form}`
+  }
+  return [
+    count(schedule.shiftDefinitions.length, 'rodzaj zmiany', 'rodzaje zmian', 'rodzajów zmian'),
+    count(schedule.rotations.length, 'rotacja', 'rotacje', 'rotacji'),
+    count(schedule.plans.length, 'zakres', 'zakresy', 'zakresów'),
+  ].join(', ')
 }
 
 export function BackupSettings({ schedule, onChange }: Props) {
@@ -72,7 +82,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
   function restoreBackup() {
     if (!pending) return
     const accepted = window.confirm(
-      `Zastąpić aktualne dane kopią „${pending.source}”? ${summary(pending.schedule)}.`,
+      `Przywrócić kopię „${pending.source}” i zastąpić nią obecny grafik? ${summary(pending.schedule)}.`,
     )
     if (!accepted) return
     onChange(pending.schedule)
@@ -87,7 +97,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
     setMessage('')
     try {
       await saveBackupToGoogleDrive(schedule, clientId)
-      setMessage('Kopia została zapisana na Google Drive.')
+      setMessage('Kopia została zapisana na Dysku Google.')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Nie udało się zapisać kopii.')
     } finally {
@@ -105,7 +115,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
         schedule: result.backup.schedule,
         createdAt: result.backup.createdAt,
         modifiedTime: result.modifiedTime,
-        source: 'Google Drive · ShiftCalc-backup.json',
+        source: 'Dysk Google',
       })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Nie udało się pobrać kopii.')
@@ -119,7 +129,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
       <div className="settings-intro">
         <div>
           <h2>Kopie zapasowe</h2>
-          <p>Zapisuj i przywracaj grafik tylko wtedy, gdy tego potrzebujesz.</p>
+          <p>Zapisz kopię, aby w razie potrzeby przywrócić grafik.</p>
         </div>
       </div>
 
@@ -130,7 +140,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
           </span>
           <div>
             <h3>Kopia na tym urządzeniu</h3>
-            <p>Pobierz plik JSON albo przywróć wcześniej zapisaną kopię.</p>
+            <p>Pobierz kopię lub wczytaj ją z pliku.</p>
           </div>
         </div>
         <div className="backup-actions">
@@ -152,7 +162,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
             className="secondary-button"
             onClick={() => fileRef.current?.click()}
           >
-            <Icon icon={Upload} size={15} /> Wybierz plik do importu
+            <Icon icon={Upload} size={15} /> Wczytaj kopię z pliku
           </Button>
           <input
             ref={fileRef}
@@ -172,8 +182,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
           <div>
             <h3>Google Drive</h3>
             <p>
-              Ręczna kopia w Twoim Google Drive. ShiftCalc nie tworzy osobnego konta, ale
-              wymaga zgody na dostęp do pliku kopii.
+              Zapisz kopię na Dysku Google i przywróć ją na dowolnym urządzeniu.
             </p>
           </div>
         </div>
@@ -186,7 +195,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
               disabled={!driveReady || busy}
               onClick={() => void saveToDrive()}
             >
-              <Icon icon={Download} size={15} /> Zapisz kopię w Drive
+              <Icon icon={Download} size={15} /> Zapisz kopię na Dysku Google
             </Button>
             <Button
               type="button"
@@ -195,7 +204,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
               disabled={!driveReady || busy}
               onClick={() => void prepareDriveRestore()}
             >
-              <Icon icon={Upload} size={15} /> Wczytaj kopię z Drive
+              <Icon icon={Upload} size={15} /> Wczytaj kopię z Dysku Google
             </Button>
             {!driveReady && (
               <span className="backup-hint">
@@ -205,8 +214,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
           </div>
         ) : (
           <p className="backup-hint">
-            Google Drive wymaga konfiguracji OAuth: dodaj identyfikator aplikacji do
-            <code> VITE_GOOGLE_CLIENT_ID</code>.
+            Kopie na Dysku Google są obecnie niedostępne.
           </p>
         )}
       </article>
@@ -232,7 +240,7 @@ export function BackupSettings({ schedule, onChange }: Props) {
             )}
             {pending.modifiedTime && (
               <small>
-                Plik zmieniony {new Date(pending.modifiedTime).toLocaleString('pl-PL')}
+                Ostatnia zmiana: {new Date(pending.modifiedTime).toLocaleString('pl-PL')}
               </small>
             )}
             <small>{summary(pending.schedule)}</small>
@@ -259,8 +267,8 @@ export function BackupSettings({ schedule, onChange }: Props) {
       )}
 
       <p className="backup-privacy-note">
-        Import zastępuje bieżący grafik dopiero po potwierdzeniu. Plik kopii zawiera nazwy
-        zmian, rotacje, zakresy i ręczne oznaczenia.
+        Przywrócenie kopii zastąpi bieżący grafik po potwierdzeniu. Kopia obejmuje zmiany,
+        rotacje i przypisane zakresy.
       </p>
     </section>
   )

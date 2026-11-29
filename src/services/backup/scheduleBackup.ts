@@ -96,7 +96,7 @@ export function parseScheduleBackup(raw: string): ScheduleBackup {
   try {
     parsed = JSON.parse(raw)
   } catch {
-    throw new Error('Plik nie zawiera poprawnego formatu JSON.')
+    throw new Error('Nie udało się odczytać pliku kopii.')
   }
   if (
     !isRecord(parsed) ||

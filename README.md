@@ -47,7 +47,7 @@ W `Ustawienia → Dane i kopie` można pobrać plik JSON albo wskazać plik do p
 
 W przeglądarce przechowywany jest wyłącznie krótkotrwały token dostępu podczas żądania; nie zapisujemy tokenu odświeżającego ani hasła Google. Zakres Drive jest ograniczony do plików utworzonych lub wskazanych aplikacji (`drive.file`). Produkcyjna aplikacja Google może wymagać przejścia procesu weryfikacji Google.
 
-Przycisk `Udostępnij` w kalendarzu tworzy link tylko do odczytu z migawką wybranego zakresu. Link zawiera służby i święta, nie zawiera raportów, ustawień ani Wysadek. Migawka jest zakodowana w fragmencie URL, nie jest wysyłana do serwera GitHub Pages, ale każda osoba mająca link może ją odczytać. Link nie aktualizuje się po zmianie grafiku i nie można go zdalnie unieważnić — po zmianie danych należy utworzyć nowy.
+Przycisk `Udostępnij` w kalendarzu tworzy link tylko do odczytu z migawką wybranego zakresu. Link zawiera służby i święta, nie zawiera raportów, ustawień ani Wysadek. Migawka jest kompaktowo kodowana i kompresowana w fragmencie URL, nie jest wysyłana do serwera GitHub Pages, ale każda osoba mająca link może ją odczytać. Link nie aktualizuje się po zmianie grafiku i nie można go zdalnie unieważnić — po zmianie danych należy utworzyć nowy. Krótkie, czytelne kody udostępniania wymagałyby serwera przechowującego migawki.
 
 Reguła silnika: służba należy do miesiąca rozpoczęcia. Logika i testy znajdują się w `src/features/schedule/scheduleEngine.ts` oraz `scheduleEngine.test.ts`.
 

@@ -78,7 +78,7 @@ export function ShiftSettings({ schedule, onChange }: Props) {
       <div className="settings-intro">
         <div>
           <h2>Rodzaje zmian</h2>
-          <p>Zdefiniuj nazwy i godziny. Zmiana nocna może kończyć się następnego dnia.</p>
+          <p>Ustal nazwy, kolory i godziny zmian.</p>
         </div>
         {!draft && (
           <Button
