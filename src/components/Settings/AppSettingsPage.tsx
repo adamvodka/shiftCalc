@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
 import { AppearanceSettings } from './AppearanceSettings'
 import { BackupSettings } from './BackupSettings'
+import { Icon } from '../ui/Icon'
 import type { ScheduleState } from '../../types/schedule'
 import type { UserPreferences } from '../../services/storage/userPreferences'
 
@@ -9,6 +11,8 @@ interface Props {
   onScheduleChange: (schedule: ScheduleState) => void
   preferences: UserPreferences
   onPreferencesChange: (preferences: UserPreferences) => void
+  onClose: () => void
+  isOpen: boolean
 }
 
 export function AppSettingsPage({
@@ -16,48 +20,83 @@ export function AppSettingsPage({
   onScheduleChange,
   preferences,
   onPreferencesChange,
+  onClose,
+  isOpen,
 }: Props) {
   const [tab, setTab] = useState<'appearance' | 'data'>('appearance')
 
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [onClose])
+
   return (
-    <>
-      <section className="page-heading settings-heading">
-        <div>
-          <div className="eyebrow">APLIKACJA</div>
-          <h1>Ustawienia</h1>
-          <p>Wygląd aplikacji oraz kopie zapasowe danych.</p>
+    <div className={`app-settings-backdrop${isOpen ? ' is-open' : ''}`} onClick={onClose}>
+      <aside
+        className="app-settings-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-settings-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="app-settings-drawer-header">
+          <div>
+            <div className="eyebrow">APLIKACJA</div>
+            <h2 id="app-settings-title">Ustawienia</h2>
+          </div>
+          <button
+            type="button"
+            className="mobile-drawer-close"
+            aria-label="Zamknij ustawienia"
+            onClick={onClose}
+          >
+            <Icon icon={X} size={18} />
+          </button>
+        </header>
+        <div className="settings-tabs" role="tablist" aria-label="Ustawienia aplikacji">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'appearance'}
+            className={tab === 'appearance' ? 'selected' : ''}
+            onClick={() => setTab('appearance')}
+          >
+            Wygląd
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'data'}
+            className={tab === 'data' ? 'selected' : ''}
+            onClick={() => setTab('data')}
+          >
+            Dane i kopie
+          </button>
         </div>
-      </section>
-      <div className="settings-tabs" role="tablist" aria-label="Ustawienia aplikacji">
-        <button
-          role="tab"
-          aria-selected={tab === 'appearance'}
-          className={tab === 'appearance' ? 'selected' : ''}
-          onClick={() => setTab('appearance')}
-        >
-          Wygląd
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === 'data'}
-          className={tab === 'data' ? 'selected' : ''}
-          onClick={() => setTab('data')}
-        >
-          Dane i kopie
-        </button>
-      </div>
-      <div className="settings-card">
-        {tab === 'appearance' ? (
-          <AppearanceSettings preferences={preferences} onChange={onPreferencesChange} />
-        ) : (
-          <BackupSettings schedule={schedule} onChange={onScheduleChange} />
-        )}
-      </div>
-      <footer className="page-footer">
-        {tab === 'appearance'
-          ? 'Preferencje widoku zapisują się na tym urządzeniu.'
-          : 'Kopie są tworzone tylko na Twoje żądanie.'}
-      </footer>
-    </>
+        <div className="app-settings-drawer-content">
+          {tab === 'appearance' ? (
+            <AppearanceSettings
+              preferences={preferences}
+              onChange={onPreferencesChange}
+            />
+          ) : (
+            <BackupSettings schedule={schedule} onChange={onScheduleChange} />
+          )}
+        </div>
+        <footer className="app-settings-drawer-footer">
+          {tab === 'appearance'
+            ? 'Preferencje widoku zapisują się na tym urządzeniu.'
+            : 'Kopie są tworzone tylko na Twoje żądanie.'}
+        </footer>
+      </aside>
+    </div>
   )
 }

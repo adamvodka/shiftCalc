@@ -1,7 +1,7 @@
 import { BarChart3, CalendarClock, CalendarDays, MoreHorizontal } from 'lucide-react'
 import { Icon } from '../ui/Icon'
 
-type Page = 'calendar' | 'reports' | 'settings' | 'app-settings'
+type Page = 'calendar' | 'reports' | 'settings'
 
 interface Props {
   page: Page

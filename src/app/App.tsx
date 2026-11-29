@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Calendar } from '../components/Calendar/Calendar'
 import { ReportsPage } from '../components/Reports/ReportsPage'
 import { SettingsPage } from '../components/Settings/SettingsPage'
-import { AppSettingsPage } from '../components/Settings/AppSettingsPage'
 import { Sidebar } from '../components/Navigation/Sidebar'
 import { TopBar } from '../components/Navigation/TopBar'
 import { ShiftEditor } from '../components/ShiftEditor/ShiftEditor'
@@ -33,7 +32,7 @@ import {
 } from '../features/sharing/calendarShare'
 import { SharedCalendarPage } from '../components/Calendar/SharedCalendarPage'
 
-type Page = 'calendar' | 'reports' | 'settings' | 'app-settings'
+type Page = 'calendar' | 'reports' | 'settings'
 type CalendarAction = 'shift' | 'rotation' | null
 type ShareRoute =
   | { status: 'personal' }
@@ -263,6 +262,10 @@ function PersonalApp() {
       <main className="main-content">
         <TopBar
           page={page}
+          schedule={schedule}
+          onScheduleChange={setSchedule}
+          preferences={preferences}
+          onPreferencesChange={setPreferences}
           onNavigate={(nextPage) => {
             setPage(nextPage)
             setSelectedDate(null)
@@ -278,9 +281,13 @@ function PersonalApp() {
                 <p>Planuj służby i miej wszystko pod kontrolą.</p>
               </div>
               <div className="calendar-heading-actions">
-                <CalendarShareAction schedule={schedule} />
+                <CalendarShareAction
+                  schedule={schedule}
+                  className="desktop-share-action"
+                />
                 <CalendarAddMenu
                   canAddRotation={schedule.rotations.length > 0}
+                  floating
                   onAddShift={() => {
                     setRotationStart(null)
                     setCalendarAction('shift')
@@ -355,15 +362,8 @@ function PersonalApp() {
             shifts={monthShifts}
             holidays={activeHolidays}
           />
-        ) : page === 'settings' ? (
-          <SettingsPage schedule={schedule} onChange={setSchedule} />
         ) : (
-          <AppSettingsPage
-            schedule={schedule}
-            onScheduleChange={setSchedule}
-            preferences={preferences}
-            onPreferencesChange={setPreferences}
-          />
+          <SettingsPage schedule={schedule} onChange={setSchedule} />
         )}
         {selectedDate && (
           <ShiftEditor

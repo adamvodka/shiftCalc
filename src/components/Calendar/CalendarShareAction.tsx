@@ -9,6 +9,7 @@ import { createCalendarShareUrl } from '../../features/sharing/calendarShare'
 
 interface Props {
   schedule: ScheduleState
+  className?: string
 }
 
 function dateKey(date: Date) {
@@ -28,7 +29,7 @@ function addMonths(date: Date, count: number) {
   return new Date(date.getFullYear(), date.getMonth() + count, 1)
 }
 
-export function CalendarShareAction({ schedule }: Props) {
+export function CalendarShareAction({ schedule, className = '' }: Props) {
   const [open, setOpen] = useState(false)
   const [from, setFrom] = useState(() => monthStart(new Date()))
   const [to, setTo] = useState(() => monthStart(addMonths(new Date(), 2)))
@@ -66,7 +67,7 @@ export function CalendarShareAction({ schedule }: Props) {
       <Button
         type="button"
         variant="secondary"
-        className="share-calendar-button"
+        className={`share-calendar-button ${className}`.trim()}
         onClick={() => {
           setOpen(true)
           setError('')

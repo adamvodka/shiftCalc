@@ -147,7 +147,10 @@ body {
 }
 .topbar {
   height: 76px;
-  padding-right: 20px;
+  margin-right: -46px;
+  margin-left: -46px;
+  padding-right: 66px;
+  padding-left: 46px;
   border-bottom: 1px solid #e9eaf0;
   display: flex;
   align-items: center;
@@ -483,6 +486,12 @@ select:focus-visible {
   position: relative;
   flex: 0 0 auto;
 }
+.calendar-add-menu.floating-add-menu {
+  position: relative;
+}
+.floating-add-trigger {
+  white-space: nowrap;
+}
 .add-menu-trigger {
   display: inline-flex;
   align-items: center;
@@ -521,7 +530,7 @@ select:focus-visible {
   box-shadow: 0 14px 34px #25284b20;
 }
 .share-backdrop {
-  z-index: 50;
+  z-index: 120;
 }
 .share-calendar-dialog {
   position: relative;
@@ -533,6 +542,82 @@ select:focus-visible {
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 20px 80px #171a3540;
+}
+.app-settings-backdrop {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: #191a286b;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.app-settings-backdrop.is-open {
+  opacity: 1;
+}
+.app-settings-drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(500px, 100vw);
+  height: 100%;
+  padding: 24px;
+  overflow: auto;
+  border-left: 1px solid #e8e9f0;
+  background: #fff;
+  box-shadow: -18px 0 48px #171a3526;
+  transform: translateX(100%);
+  transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  will-change: transform;
+}
+.app-settings-backdrop.is-open .app-settings-drawer {
+  transform: translateX(0);
+}
+.app-settings-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.app-settings-drawer-header h2 {
+  margin: 7px 0 0;
+  color: #303246;
+  font-size: 23px;
+}
+.mobile-drawer-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: #f4f4f8;
+  color: #74788c;
+  cursor: pointer;
+}
+.app-settings-drawer .settings-tabs {
+  flex: none;
+}
+.app-settings-drawer-content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 4px 0 16px;
+}
+.app-settings-drawer-content > .settings-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-settings-drawer-footer {
+  flex: none;
+  padding-top: 14px;
+  border-top: 1px solid #eceef4;
+  color: #999dad;
+  font-size: 10px;
 }
 .share-calendar-dialog h2 {
   margin: 7px 0 6px;
@@ -622,6 +707,15 @@ select:focus-visible {
 .calendar-add-option small {
   color: #9296a6;
   font-size: 10px;
+}
+.app-shell[data-theme='dark'] .calendar-add-option strong {
+  color: #e6e8f0;
+}
+.app-shell[data-theme='dark'] .calendar-add-option small {
+  color: #a0a5b8;
+}
+.app-shell[data-theme='dark'] .calendar-add-option:hover:not(:disabled) {
+  background: #36334f;
 }
 .add-option-icon {
   display: grid;
@@ -1844,6 +1938,12 @@ select:focus-visible {
     width: calc(100% - 205px);
     padding: 0 25px 20px;
   }
+  .topbar {
+    margin-right: -25px;
+    margin-left: -25px;
+    padding-right: 45px;
+    padding-left: 25px;
+  }
 }
 @media (max-width: 650px) {
   .sidebar {
@@ -1855,6 +1955,8 @@ select:focus-visible {
     padding: 0 14px 15px;
   }
   .topbar {
+    margin-right: 0;
+    margin-left: 0;
     height: 58px;
     justify-content: space-between;
     gap: 8px;
@@ -1938,44 +2040,83 @@ select:focus-visible {
     top: 8px;
     transform: rotate(-45deg);
   }
-  .mobile-menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    display: grid;
-    width: min(250px, calc(100vw - 28px));
-    gap: 4px;
-    padding: 7px;
-    border: 1px solid #e8e9f0;
-    border-radius: 13px;
-    background: #fff;
-    box-shadow: 0 16px 40px #25284b24;
+  .mobile-drawer-backdrop {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    background: #191a286b;
+    opacity: 0;
+    transition: opacity 180ms ease;
   }
-  .mobile-menu > button {
+  .mobile-drawer-backdrop.is-open {
+    opacity: 1;
+  }
+  .mobile-drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: min(340px, calc(100vw - 36px));
+    padding: max(22px, env(safe-area-inset-top)) 20px
+      max(20px, env(safe-area-inset-bottom));
+    border-left: 1px solid #e8e9f0;
+    background: #fff;
+    box-shadow: -18px 0 48px #171a3526;
+    transform: translateX(100%);
+    transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    will-change: transform;
+  }
+  .mobile-drawer-backdrop.is-open .mobile-drawer {
+    transform: translateX(0);
+  }
+  .mobile-drawer-heading {
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    min-height: 42px;
+    margin-bottom: 22px;
+    color: #303246;
+    font-size: 17px;
+  }
+  .mobile-drawer-navigation {
+    display: grid;
+    gap: 5px;
+  }
+  .mobile-drawer-navigation > button:not(.ui-button),
+  .mobile-drawer-navigation > .share-calendar-button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
     width: 100%;
-    padding: 11px;
+    min-height: 46px;
+    padding: 11px 12px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 9px;
     background: transparent;
     color: #55596c;
-    font: 600 12px system-ui;
+    font: 600 13px system-ui;
     text-align: left;
     cursor: pointer;
   }
-  .mobile-menu > button.selected,
-  .mobile-menu > button:hover {
+  .mobile-drawer-navigation > button.selected,
+  .mobile-drawer-navigation > button:hover,
+  .mobile-drawer-navigation > .share-calendar-button:hover {
     color: #5b50d7;
     background: #f0efff;
+  }
+  .mobile-drawer-navigation .drawer-share-button {
+    justify-content: flex-start;
+  }
+  .mobile-drawer-navigation .share-calendar-button.ui-button--secondary {
+    border: 0;
+    box-shadow: none;
   }
   .mobile-menu-profile {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 3px;
-    padding: 12px 8px 5px;
+    margin-top: auto;
+    padding: 16px 4px 0;
     border-top: 1px solid #eceef4;
   }
   .mobile-menu-profile strong {
@@ -2004,6 +2145,34 @@ select:focus-visible {
   .topbar {
     padding-left: 20px;
     padding-right: 20px;
+  }
+  .desktop-share-action {
+    display: none;
+  }
+  .calendar-add-menu.floating-add-menu {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 4;
+  }
+  .floating-add-trigger {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: 0 9px 24px #5548d24a;
+    font-size: 0;
+  }
+  .floating-add-trigger svg {
+    width: 25px;
+    height: 25px;
+  }
+  .calendar-add-menu.floating-add-menu .calendar-add-options {
+    top: auto;
+    right: 0;
+    bottom: calc(100% + 10px);
   }
   .page-heading {
     padding: 22px 1px 15px;
@@ -2253,6 +2422,15 @@ select:focus-visible {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .app-settings-backdrop,
+  .app-settings-drawer,
+  .mobile-drawer-backdrop,
+  .mobile-drawer {
+    transition-duration: 0.01ms;
+  }
+}
+
 .app-shell[data-theme='dark'] {
   color-scheme: dark;
   color: #e6e8f0;
@@ -2262,7 +2440,8 @@ select:focus-visible {
 }
 .app-shell[data-theme='dark'] .sidebar,
 .app-shell[data-theme='dark'] .topbar,
-.app-shell[data-theme='dark'] .mobile-menu,
+.app-shell[data-theme='dark'] .mobile-drawer,
+.app-shell[data-theme='dark'] .app-settings-drawer,
 .app-shell[data-theme='dark'] .calendar-card,
 .app-shell[data-theme='dark'] .settings-card,
 .app-shell[data-theme='dark'] .report-card,
@@ -2361,6 +2540,12 @@ select:focus-visible {
 .app-shell[data-theme='dark'] .today-cell .date-number {
   color: #fff;
 }
+.app-shell[data-theme='dark'] .event {
+  color: #f0f1f7;
+}
+.app-shell[data-theme='dark'] .event-time {
+  color: #b7bbcb;
+}
 .app-shell[data-theme='dark'] .calendar-picker-trigger,
 .app-shell[data-theme='dark'] .mobile-menu-button,
 .app-shell[data-theme='dark'] .date-picker-trigger,
@@ -2371,14 +2556,35 @@ select:focus-visible {
   background: #2b2e3d;
   border-color: #414456;
 }
-.app-shell[data-theme='dark'] .mobile-menu > button {
+.app-shell[data-theme='dark'] .mobile-drawer-navigation > button,
+.app-shell[data-theme='dark'] .mobile-drawer-navigation > .share-calendar-button {
   color: #d4d6e2;
   background: transparent;
 }
-.app-shell[data-theme='dark'] .mobile-menu > button.selected,
-.app-shell[data-theme='dark'] .mobile-menu > button:hover {
+.app-shell[data-theme='dark'] .mobile-drawer-navigation > button.selected,
+.app-shell[data-theme='dark'] .mobile-drawer-navigation > button:hover,
+.app-shell[data-theme='dark'] .mobile-drawer-navigation > .share-calendar-button:hover {
   color: #cbc7ff;
   background: #36334f;
+}
+.app-shell[data-theme='dark'] .mobile-drawer-heading {
+  color: #e6e8f0;
+}
+.app-shell[data-theme='dark'] .app-settings-drawer-header h2 {
+  color: #e6e8f0;
+}
+.app-shell[data-theme='dark'] .app-settings-drawer-footer {
+  border-color: #383b4b;
+  color: #a0a5b8;
+}
+.app-shell[data-theme='dark'] .mobile-drawer-close {
+  color: #c4c7d5;
+  background: #303343;
+}
+.app-shell[data-theme='dark']
+  .mobile-drawer-navigation
+  .share-calendar-button.ui-button--secondary {
+  border-color: transparent;
 }
 .app-shell[data-theme='dark'] .mobile-menu-profile {
   border-color: #383b4b;

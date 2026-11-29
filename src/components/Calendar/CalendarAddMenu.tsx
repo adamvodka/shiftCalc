@@ -7,9 +7,15 @@ interface Props {
   onAddShift: () => void
   onAddRotation: () => void
   canAddRotation: boolean
+  floating?: boolean
 }
 
-export function CalendarAddMenu({ onAddShift, onAddRotation, canAddRotation }: Props) {
+export function CalendarAddMenu({
+  onAddShift,
+  onAddRotation,
+  canAddRotation,
+  floating = false,
+}: Props) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -32,13 +38,17 @@ export function CalendarAddMenu({ onAddShift, onAddRotation, canAddRotation }: P
   }, [open])
 
   return (
-    <div className="calendar-add-menu" ref={rootRef}>
+    <div
+      className={`calendar-add-menu${floating ? ' floating-add-menu' : ''}`}
+      ref={rootRef}
+    >
       <Button
         type="button"
         variant="primary"
-        className="primary-button add-menu-trigger"
+        className={`primary-button add-menu-trigger${floating ? ' floating-add-trigger' : ''}`}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label="Dodaj do kalendarza"
         onClick={() => setOpen((current) => !current)}
       >
         <Icon icon={Plus} size={16} /> Dodaj
