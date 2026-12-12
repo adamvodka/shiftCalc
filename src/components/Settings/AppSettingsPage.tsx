@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { AppearanceSettings } from './AppearanceSettings'
 import { BackupSettings } from './BackupSettings'
+import { CalendarShareAction } from '../Calendar/CalendarShareAction'
 import { Icon } from '../ui/Icon'
 import type { ScheduleState } from '../../types/schedule'
 import type { UserPreferences } from '../../services/storage/userPreferences'
@@ -92,6 +93,10 @@ export function AppSettingsPage({
           )}
         </div>
         <footer className="app-settings-drawer-footer">
+          <CalendarShareAction
+            schedule={schedule}
+            className="mobile-settings-share-action"
+          />
           {tab === 'appearance'
             ? 'Ustawienia wyglądu są zapisane lokalnie.'
             : 'Kopie tworzysz na własne żądanie.'}

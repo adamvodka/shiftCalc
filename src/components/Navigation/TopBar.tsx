@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BarChart3, CalendarClock, CalendarDays, Settings, X } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarDays, Settings } from 'lucide-react'
 import { Icon } from '../ui/Icon'
-import { CalendarShareAction } from '../Calendar/CalendarShareAction'
 import { AppSettingsPage } from '../Settings/AppSettingsPage'
 import type { ScheduleState } from '../../types/schedule'
 import type { UserPreferences } from '../../services/storage/userPreferences'
@@ -25,17 +24,8 @@ export function TopBar({
   preferences,
   onPreferencesChange,
 }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [menuMounted, setMenuMounted] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsMounted, setSettingsMounted] = useState(false)
-  const openMenu = useCallback(() => {
-    setMenuMounted(true)
-    window.requestAnimationFrame(() =>
-      window.requestAnimationFrame(() => setMenuOpen(true)),
-    )
-  }, [])
-  const closeMenu = useCallback(() => setMenuOpen(false), [])
   const openSettings = useCallback(() => {
     setSettingsMounted(true)
     window.requestAnimationFrame(() =>
@@ -45,32 +35,10 @@ export function TopBar({
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
 
   useEffect(() => {
-    if (!menuMounted || menuOpen) return
-    const timer = window.setTimeout(() => setMenuMounted(false), 260)
-    return () => window.clearTimeout(timer)
-  }, [menuMounted, menuOpen])
-
-  useEffect(() => {
     if (!settingsMounted || settingsOpen) return
     const timer = window.setTimeout(() => setSettingsMounted(false), 260)
     return () => window.clearTimeout(timer)
   }, [settingsMounted, settingsOpen])
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeMenu()
-    }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [closeMenu, menuOpen])
-
-  function navigate(nextPage: Page) {
-    onNavigate(nextPage)
-    closeMenu()
-  }
 
   return (
     <header className="topbar">
@@ -91,93 +59,6 @@ export function TopBar({
           {page === 'calendar' ? 'Kalendarz' : page === 'reports' ? 'Raporty' : 'Zmiany'}
         </span>
       </div>
-      <div className="mobile-menu-wrap">
-        <button
-          type="button"
-          className={`mobile-menu-button${menuOpen ? ' is-open' : ''}`}
-          aria-label={menuOpen ? 'Zamknij menu' : 'Otwórz menu'}
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          onClick={() => (menuOpen ? closeMenu() : openMenu())}
-        >
-          <span className="burger-lines" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-        </button>
-        {menuMounted && (
-          <div
-            className={`mobile-drawer-backdrop${menuOpen ? ' is-open' : ''}`}
-            onClick={closeMenu}
-          >
-            <aside
-              className="mobile-drawer"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu aplikacji"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="mobile-drawer-heading">
-                <strong className="mobile-drawer-brand">
-                  <img
-                    className="mobile-brand-icon"
-                    src={`${import.meta.env.BASE_URL}shiftcalc-icon.svg`}
-                    alt=""
-                  />
-                  <span className="mobile-drawer-brand-name">
-                    Shift<span>Calc</span>
-                  </span>
-                </strong>
-                <button
-                  type="button"
-                  className="mobile-drawer-close"
-                  aria-label="Zamknij menu"
-                  onClick={closeMenu}
-                >
-                  <Icon icon={X} size={18} />
-                </button>
-              </div>
-              <nav className="mobile-drawer-navigation" aria-label="Nawigacja">
-                <button
-                  type="button"
-                  className={page === 'calendar' ? 'selected' : ''}
-                  onClick={() => navigate('calendar')}
-                >
-                  <Icon icon={CalendarDays} size={18} /> Kalendarz
-                </button>
-                <button
-                  type="button"
-                  className={page === 'reports' ? 'selected' : ''}
-                  onClick={() => navigate('reports')}
-                >
-                  <Icon icon={BarChart3} size={18} /> Raporty
-                </button>
-                <button
-                  type="button"
-                  className={page === 'settings' ? 'selected' : ''}
-                  onClick={() => navigate('settings')}
-                >
-                  <Icon icon={CalendarClock} size={18} /> Zmiany
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu()
-                    window.setTimeout(openSettings, 260)
-                  }}
-                >
-                  <Icon icon={Settings} size={18} /> Ustawienia
-                </button>
-                <CalendarShareAction
-                  schedule={schedule}
-                  className="drawer-share-button"
-                />
-              </nav>
-            </aside>
-          </div>
-        )}
-      </div>
       <div className="top-actions">
         <span className="offline">
           <i />
@@ -191,6 +72,44 @@ export function TopBar({
           <Icon icon={Settings} size={18} />
         </button>
       </div>
+      <nav className="mobile-bottom-nav" aria-label="Nawigacja główna">
+        <button
+          type="button"
+          className={page === 'calendar' ? 'active' : ''}
+          aria-current={page === 'calendar' ? 'page' : undefined}
+          onClick={() => onNavigate('calendar')}
+        >
+          <Icon icon={CalendarDays} size={20} />
+          <span>Kalendarz</span>
+        </button>
+        <button
+          type="button"
+          className={page === 'reports' ? 'active' : ''}
+          aria-current={page === 'reports' ? 'page' : undefined}
+          onClick={() => onNavigate('reports')}
+        >
+          <Icon icon={BarChart3} size={20} />
+          <span>Raporty</span>
+        </button>
+        <button
+          type="button"
+          className={page === 'settings' ? 'active' : ''}
+          aria-current={page === 'settings' ? 'page' : undefined}
+          onClick={() => onNavigate('settings')}
+        >
+          <Icon icon={CalendarClock} size={20} />
+          <span>Zmiany</span>
+        </button>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          onClick={openSettings}
+        >
+          <Icon icon={Settings} size={20} />
+          <span>Ustawienia</span>
+        </button>
+      </nav>
       {settingsMounted && (
         <AppSettingsPage
           schedule={schedule}
