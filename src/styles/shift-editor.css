@@ -97,7 +97,7 @@
   flex: none;
   margin: 1px 0 0;
   padding: 0;
-  accent-color: #bd8542;
+  accent-color: var(--interactive);
 }
 .compensatory-toggle span {
   display: grid;
@@ -263,7 +263,7 @@
 }
 .time-picker-trigger svg {
   flex: none;
-  color: #655bd8;
+  color: var(--interactive);
 }
 .time-picker-popover {
   position: absolute;
@@ -319,7 +319,7 @@
 }
 .date-picker-trigger svg {
   flex: none;
-  color: #655bd8;
+  color: var(--interactive);
 }
 .date-picker-trigger span {
   overflow: hidden;
@@ -375,8 +375,8 @@
   font: 500 11px system-ui;
 }
 .date-picker-day.selected {
-  background: #6659e9;
-  color: #fff;
+  background: var(--interactive);
+  color: var(--surface);
 }
 .date-picker-day:disabled {
   color: #c9cbd4;
@@ -432,7 +432,7 @@
   cursor: pointer;
 }
 .color-swatches button.chosen {
-  box-shadow: 0 0 0 2px #6659e9;
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 .color-picker-popover label {
   display: grid;
@@ -661,13 +661,13 @@
     color: #554bd0;
   }
   .date-picker-day:hover:not(:disabled, .selected) {
-    color: #554bd0;
-    background: #f2f0ff;
+    color: var(--interactive-text);
+    background: var(--interactive-hover-bg);
   }
   .color-picker-trigger:hover,
   .color-picker.open .color-picker-trigger {
-    background: #f7f6ff;
-    border-color: #d7d2ff;
+    background: var(--interactive-hover-bg);
+    border-color: var(--interactive-border);
   }
   .step-arrow:hover:not(:disabled) {
     color: #5e55c9;
@@ -694,15 +694,15 @@
   .app-shell[data-theme='dark'] .color-picker.open .color-picker-trigger,
   .date-picker-popover[data-theme='dark'] .calendar-picker-trigger:hover,
   .date-picker-popover[data-theme='dark'] .calendar-picker.open .calendar-picker-trigger {
-    border-color: #514b80;
-    background: #343748;
+    border-color: var(--interactive-border);
+    background: var(--interactive-hover-bg);
   }
   .app-shell[data-theme='dark'] .date-picker-day:hover:not(:disabled, .selected),
   .date-picker-popover[data-theme='dark']
     .date-picker-day:hover:not(:disabled, .selected),
   .date-picker-popover[data-theme='dark'] .calendar-picker-option:hover:not(.selected) {
-    color: #cbc7ff;
-    background: #36334f;
+    color: var(--interactive-text);
+    background: var(--interactive-hover-bg);
   }
   .app-shell[data-theme='dark'] .step-arrow:hover:not(:disabled) {
     color: #cbc7ff;
@@ -766,8 +766,8 @@
   border-color: #414456;
 }
 .app-shell[data-theme='dark'] .color-picker.open .color-picker-trigger {
-  background: #343748;
-  border-color: #514b80;
+  background: var(--interactive-hover-bg);
+  border-color: var(--interactive-border);
 }
 .app-shell[data-theme='dark'] .date-picker-weekday,
   .app-shell[data-theme='dark'] .form-hint {
@@ -795,8 +795,8 @@
   border-color: #414456;
 }
 .date-picker-popover[data-theme='dark'] .calendar-picker.open .calendar-picker-trigger {
-  background: #343748;
-  border-color: #514b80;
+  background: var(--interactive-hover-bg);
+  border-color: var(--interactive-border);
 }
 .date-picker-popover[data-theme='dark'] .calendar-picker-options {
   background: #222532;
@@ -804,19 +804,19 @@
   box-shadow: 0 12px 30px #0006;
 }
 .date-picker-popover[data-theme='dark'] .calendar-picker-option.selected {
-  color: #cbc7ff;
-  background: #36334f;
+  color: var(--interactive-text);
+  background: var(--interactive-hover-bg);
 }
 .date-picker-popover[data-theme='dark'] .date-picker-day.selected {
-  color: #fff;
-  background: #6558e8;
+  color: var(--surface);
+  background: var(--interactive);
 }
 @media (hover: hover) and (pointer: fine) {
   .date-picker-popover[data-theme='dark'] .calendar-picker-trigger:hover,
   .date-picker-popover[data-theme='dark'] .calendar-picker-option:hover:not(.selected),
   .date-picker-popover[data-theme='dark']
     .date-picker-day:hover:not(:disabled, .selected) {
-    color: #cbc7ff;
-    background: #36334f;
+    color: var(--interactive-text);
+    background: var(--interactive-hover-bg);
   }
 }

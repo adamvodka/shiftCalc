@@ -165,6 +165,15 @@ select:focus-visible {
   white-space: nowrap;
   line-height: 1;
 }
+.add-menu-trigger:hover:not(:disabled),
+.add-menu-trigger:focus-visible {
+  color: var(--interactive-text);
+  background: var(--interactive-bg);
+}
+.add-menu-trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .calendar-heading-actions {
   display: flex;
   align-items: center;
@@ -559,6 +568,7 @@ select:focus-visible {
     min-height: 0;
     flex: 1 1 auto;
     flex-direction: column;
+    margin-top: 8px;
     padding: 11px 8px 8px;
     border-radius: 11px;
     overflow: hidden;

@@ -97,9 +97,11 @@ export function AppSettingsPage({
             schedule={schedule}
             className="mobile-settings-share-action"
           />
-          {tab === 'appearance'
-            ? 'Ustawienia wyglądu są zapisane lokalnie.'
-            : 'Kopie tworzysz na własne żądanie.'}
+          <span>
+            {tab === 'appearance'
+              ? 'Ustawienia wyglądu są zapisane lokalnie.'
+              : 'Kopie tworzysz na własne żądanie.'}
+          </span>
         </footer>
       </aside>
     </div>

@@ -97,9 +97,8 @@
   place-items: center;
 }
 .main-content {
-  width: calc(100% - 246px);
-  max-width: 1500px;
-  margin-left: 246px;
+  width: min(calc(100% - 246px), 1500px);
+  margin-left: max(246px, calc((100% - 1500px + 246px) / 2));
   padding: 0 46px 22px;
   min-width: 0;
 }
@@ -277,7 +276,8 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: 0 8px calc(68px + env(safe-area-inset-bottom));
+    padding: 0 max(12px, env(safe-area-inset-right))
+      calc(68px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
   .main-content.settings-open {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
@@ -337,6 +337,7 @@
     bottom: 0;
     left: 0;
     display: grid;
+    min-height: calc(65px + env(safe-area-inset-bottom));
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     padding: 8px max(12px, env(safe-area-inset-right))
