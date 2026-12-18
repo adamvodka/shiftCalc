@@ -1,6 +1,4 @@
 import { Button } from '../ui/Button'
-import { CircleArrowDown } from 'lucide-react'
-import { Icon } from '../ui/Icon'
 import type { CSSProperties } from 'react'
 import type { ScheduledShift } from '../../types/schedule'
 
@@ -52,24 +50,6 @@ export function CalendarDayCell({
     >
       <span className="date-header">
         <span className="date-number">{dayNumber}</span>
-        {holiday && (
-          <span
-            className="holiday-indicator"
-            title={holiday}
-            aria-label={`Święto: ${holiday}`}
-            role="img"
-          />
-        )}
-        {isCompensatoryDay && (
-          <span
-            className="compensatory-indicator"
-            title="Odbiór nadgodzin"
-            role="img"
-            aria-label="Odbiór nadgodzin"
-          >
-            <Icon icon={CircleArrowDown} size={14} />
-          </span>
-        )}
       </span>
       <span className="day-cell-content">
         {shift && (
@@ -84,6 +64,16 @@ export function CalendarDayCell({
             <span className="event-time">
               {shift.startTime}–{shift.endTime}
             </span>
+          </span>
+        )}
+        {isCompensatoryDay && (
+          <span
+            className="event compensatory-indicator"
+            title="Odbiór nadgodzin"
+            role="img"
+            aria-label="Odbiór nadgodzin"
+          >
+            W
           </span>
         )}
       </span>

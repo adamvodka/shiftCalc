@@ -312,8 +312,9 @@ select:focus-visible {
   grid-template-rows: 34px repeat(var(--calendar-weeks, 5), minmax(0, 1fr));
   height: clamp(330px, calc(100vh - 350px), 650px);
   touch-action: pan-y;
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
+  --calendar-grid-line: color-mix(in srgb, var(--border) 55%, var(--surface));
+  border-top: 1px solid var(--calendar-grid-line);
+  border-left: 1px solid var(--calendar-grid-line);
 }
 .calendar-grid.show-week-numbers {
   grid-template-columns: 34px repeat(7, minmax(0, 1fr));
@@ -324,8 +325,8 @@ select:focus-visible {
   color: var(--text-subtle);
   font-size: 10px;
   font-weight: 600;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--calendar-grid-line);
+  border-bottom: 1px solid var(--calendar-grid-line);
 }
 .week-number-heading,
 .week-number {
@@ -334,8 +335,8 @@ select:focus-visible {
   color: var(--text-subtle);
   font-size: 9px;
   font-weight: 600;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--calendar-grid-line);
+  border-bottom: 1px solid var(--calendar-grid-line);
 }
 .week-number {
   background: var(--surface-soft);
@@ -345,8 +346,8 @@ select:focus-visible {
   min-height: 0;
   padding: 7px;
   border: 0;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--calendar-grid-line);
+  border-bottom: 1px solid var(--calendar-grid-line);
   position: relative;
   min-width: 0;
   display: flex;
@@ -382,10 +383,19 @@ select:focus-visible {
   background-color: var(--surface-weekend);
 }
 .day-cell.holiday-cell {
-  background-color: var(--surface-holiday);
+  background-color: var(--surface);
 }
-.day-cell.holiday-cell {
-  box-shadow: inset 0 2px 0 var(--holiday-accent);
+.holiday-cell .date-header {
+  height: 22px;
+  margin: -7px -7px 0;
+  padding: 0 7px;
+  background: color-mix(in srgb, var(--holiday-accent) 16%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--holiday-accent) 38%, var(--surface));
+  border-radius: 0;
+}
+.holiday-cell:not(.today-cell) .date-number {
+  color: var(--holiday-text);
+  font-weight: 700;
 }
 .day-cell.muted-day {
   background-color: var(--surface-muted);
@@ -404,24 +414,15 @@ select:focus-visible {
   line-height: 1.5;
   text-align: center;
 }
-.holiday-indicator {
-  width: 10px;
-  height: 10px;
-  flex: none;
-  border-radius: 50%;
-  border: 2px solid var(--surface);
-  background: var(--holiday-accent);
-  box-shadow: 0 0 0 1px var(--holiday-accent);
+.event.compensatory-indicator {
+  border: 0;
+  background: #10B981;
+  color: #063C2C;
+  font-weight: 700;
+  text-align: center;
 }
-.compensatory-indicator {
-  display: grid;
-  width: 17px;
-  height: 17px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--compensatory-bg);
-  color: var(--compensatory-text);
+.compensatory-indicator + .event {
+  margin-top: 4px;
 }
 .muted-day .date-number {
   color: var(--text-faint);
@@ -522,12 +523,30 @@ select:focus-visible {
 .legend-dot.custom {
   background: color-mix(in srgb, var(--shift-color) 82%, #1E293B);
 }
-.legend-dot.holiday {
-  width: 9px;
-  height: 9px;
-  border: 2px solid var(--surface);
-  background: var(--holiday-accent);
-  box-shadow: 0 0 0 1px var(--holiday-accent);
+.legend-holiday {
+  display: inline-block;
+  width: 12px;
+  height: 5px;
+  margin-right: 6px;
+  border: 1px solid color-mix(in srgb, var(--holiday-accent) 38%, var(--surface));
+  background: color-mix(in srgb, var(--holiday-accent) 16%, var(--surface));
+  vertical-align: 1px;
+}
+.legend-compensatory {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: #10B981;
+  color: #063C2C;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: -3px;
 }
 .demo-note {
   font-size: 9px;
@@ -606,9 +625,11 @@ select:focus-visible {
     flex: 1 1 auto;
     flex-direction: column;
     margin-top: 8px;
-    padding: 11px 8px 8px;
-    border-radius: 11px;
+    padding: 11px 0 8px;
+    border: 0;
+    border-radius: 0;
     overflow: hidden;
+    box-shadow: none;
   }
   .main-content .calendar-toolbar {
     display: grid;
@@ -674,10 +695,24 @@ select:focus-visible {
     height: auto;
     min-height: 0;
     flex: 1 1 auto;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     grid-template-rows: 30px repeat(var(--calendar-weeks, 5), minmax(0, 1fr));
+    border: 0;
+  }
+  .main-content .calendar-grid.show-week-numbers {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .main-content .week-number-heading,
+  .main-content .week-number {
+    display: none;
   }
   .day-cell {
     padding: 4px 3px;
+  }
+  .holiday-cell .date-header {
+    height: 18px;
+    margin: -4px -3px 0;
+    padding: 0 3px;
   }
   .date-number {
     font-size: 9px;
@@ -776,7 +811,7 @@ select:focus-visible {
     background: var(--surface-weekend);
   }
   .day-cell.holiday-cell:hover {
-    background: var(--surface-holiday);
+    background: var(--surface);
   }
   .day-cell.muted-day:hover {
     background: var(--surface-hover);
@@ -822,10 +857,10 @@ select:focus-visible {
   .app-shell[data-theme='dark'] .weekday,
   .app-shell[data-theme='dark'] .week-number,
   .app-shell[data-theme='dark'] .day-cell {
-  border-color: var(--border);
+  border-color: var(--calendar-grid-line);
 }
 .app-shell[data-theme='dark'] .calendar-grid {
-  border-color: var(--border);
+  border-color: var(--calendar-grid-line);
 }
 .app-shell[data-theme='dark'] .weekday,
   .app-shell[data-theme='dark'] .week-number-heading {
@@ -844,7 +879,7 @@ select:focus-visible {
   background: var(--surface-inset);
 }
 .app-shell[data-theme='dark'] .day-cell.holiday-cell {
-  background: var(--surface-holiday);
+  background: var(--surface-inset);
 }
 .app-shell[data-theme='dark'] .day-cell.muted-day {
   color: var(--text-muted);
@@ -918,7 +953,7 @@ select:focus-visible {
     background: var(--surface-hover);
   }
   .app-shell[data-theme='dark'] .day-cell.holiday-cell:hover {
-    background: var(--surface-holiday);
+    background: var(--surface-inset);
   }
   .calendar-picker-options[data-theme='dark']
     .calendar-picker-option:hover:not(.selected) {

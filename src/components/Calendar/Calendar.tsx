@@ -227,8 +227,12 @@ export function Calendar({
             </span>
           ))}
           <span>
-            <i className="legend-dot holiday" />
+            <i className="legend-holiday" />
             Święto
+          </span>
+          <span>
+            <i className="legend-compensatory">W</i>
+            Odbiór nadgodzin
           </span>
         </div>
       </div>
