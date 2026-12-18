@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BarChart3, CalendarClock, CalendarDays, Settings } from 'lucide-react'
 import { Icon } from '../ui/Icon'
 import { AppSettingsPage } from '../Settings/AppSettingsPage'
@@ -31,6 +31,7 @@ export function TopBar({
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsMounted, setSettingsMounted] = useState(false)
+  const settingsWasOpened = useRef(false)
   const [sync, setSync] = useState<SyncSnapshot>(getSyncSnapshot)
   const [appUpdate, setAppUpdate] = useState<(() => Promise<void>) | null>(null)
   useEffect(() => subscribeSync(setSync), [])
@@ -46,14 +47,24 @@ export function TopBar({
   const openSettings = useCallback(() => {
     setSettingsMounted(true)
     window.requestAnimationFrame(() =>
-      window.requestAnimationFrame(() => setSettingsOpen(true)),
+      window.requestAnimationFrame(() => {
+        settingsWasOpened.current = true
+        setSettingsOpen(true)
+      }),
     )
   }, [])
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
+  const toggleSettings = useCallback(() => {
+    if (settingsOpen) closeSettings()
+    else openSettings()
+  }, [closeSettings, openSettings, settingsOpen])
 
   useEffect(() => {
-    if (!settingsMounted || settingsOpen) return
-    const timer = window.setTimeout(() => setSettingsMounted(false), 260)
+    if (!settingsMounted || settingsOpen || !settingsWasOpened.current) return
+    const timer = window.setTimeout(() => {
+      settingsWasOpened.current = false
+      setSettingsMounted(false)
+    }, 320)
     return () => window.clearTimeout(timer)
   }, [settingsMounted, settingsOpen])
 
@@ -110,11 +121,15 @@ export function TopBar({
           </button>
         </div>
       </header>
-      <nav className="mobile-bottom-nav" aria-label="Nawigacja główna">
+      <nav
+        className={`mobile-bottom-nav${settingsOpen ? ' settings-open' : ''}`}
+        aria-label="Nawigacja główna"
+      >
         <button
           type="button"
           className={page === 'calendar' ? 'active' : ''}
           aria-current={page === 'calendar' ? 'page' : undefined}
+          disabled={settingsOpen}
           onClick={() => onNavigate('calendar')}
         >
           <Icon icon={CalendarDays} size={20} />
@@ -124,6 +139,7 @@ export function TopBar({
           type="button"
           className={page === 'reports' ? 'active' : ''}
           aria-current={page === 'reports' ? 'page' : undefined}
+          disabled={settingsOpen}
           onClick={() => onNavigate('reports')}
         >
           <Icon icon={BarChart3} size={20} />
@@ -133,6 +149,7 @@ export function TopBar({
           type="button"
           className={page === 'settings' ? 'active' : ''}
           aria-current={page === 'settings' ? 'page' : undefined}
+          disabled={settingsOpen}
           onClick={() => onNavigate('settings')}
         >
           <Icon icon={CalendarClock} size={20} />
@@ -142,7 +159,7 @@ export function TopBar({
           type="button"
           aria-haspopup="dialog"
           aria-expanded={settingsOpen}
-          onClick={openSettings}
+          onClick={toggleSettings}
         >
           <Icon icon={Settings} size={20} />
           <span>Ustawienia</span>
