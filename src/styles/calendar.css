@@ -904,8 +904,12 @@ select:focus-visible {
 }
 .app-shell[data-theme='dark'] .weekday,
   .app-shell[data-theme='dark'] .week-number-heading {
-  color: var(--text-secondary);
-  background: var(--surface-soft);
+  color: #d8dae6;
+  background: #292c3a;
+  border-color: #383b4b;
+}
+.app-shell[data-theme='dark'] .calendar-toolbar {
+  background: #222532;
 }
 .app-shell[data-theme='dark'] .week-number {
   color: var(--text-muted);
