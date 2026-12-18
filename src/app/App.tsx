@@ -34,6 +34,7 @@ import { SharedCalendarPage } from '../components/Calendar/SharedCalendarPage'
 import { startAutomaticSync } from '../services/sync/appSync'
 
 type Page = 'calendar' | 'reports' | 'settings'
+type PageTransition = { from: Page; direction: 'forward' | 'backward' }
 type CalendarAction = 'shift' | 'rotation' | null
 type ShareRoute =
   | { status: 'personal' }
@@ -114,6 +115,7 @@ function PersonalApp() {
   )
   const [preferences, setPreferences] = useState<UserPreferences>(loadUserPreferences)
   const [page, setPage] = useState<Page>('calendar')
+  const [pageTransition, setPageTransition] = useState<PageTransition | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [calendarAction, setCalendarAction] = useState<CalendarAction>(null)
   const [rotationId, setRotationId] = useState('')
@@ -148,6 +150,14 @@ function PersonalApp() {
   useEffect(() => saveSchedule(schedule), [schedule])
   useEffect(() => saveUserPreferences(preferences), [preferences])
   useEffect(() => startAutomaticSync(), [])
+  useEffect(() => {
+    if (!pageTransition) return
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 0
+      : 240
+    const timeout = window.setTimeout(() => setPageTransition(null), duration)
+    return () => window.clearTimeout(timeout)
+  }, [pageTransition])
   const holidayYear = month.getFullYear()
   useEffect(() => {
     let isCurrent = true
@@ -280,123 +290,153 @@ function PersonalApp() {
     setSelectedDate(null)
   }
 
+  function navigateTo(nextPage: Page) {
+    const pageOrder: Page[] = ['calendar', 'reports', 'settings']
+    if (nextPage !== page) {
+      setPageTransition({
+        from: page,
+        direction:
+          pageOrder.indexOf(nextPage) > pageOrder.indexOf(page) ? 'forward' : 'backward',
+      })
+      setPage(nextPage)
+    }
+    setSelectedDate(null)
+    setCalendarAction(null)
+  }
+
+  function renderPageContent(currentPage: Page) {
+    if (currentPage === 'calendar') {
+      return (
+        <>
+          <section className="page-heading calendar-page-heading">
+            <div>
+              <div className="eyebrow">TWÓJ GRAFIK</div>
+              <h1>Kalendarz</h1>
+              <p>Zaplanuj swój grafik służb.</p>
+            </div>
+            <div className="calendar-heading-actions">
+              <CalendarAddMenu
+                canAddRotation={schedule.rotations.length > 0}
+                schedule={schedule}
+                onAddShift={() => {
+                  setRotationStart(null)
+                  setCalendarAction('shift')
+                }}
+                onAddRotation={beginRotationPlacement}
+              />
+            </div>
+          </section>
+          {calendarAction && (
+            <section className="calendar-action-panel" aria-live="polite">
+              {calendarAction === 'shift' ? (
+                <p>Wybierz dzień, który chcesz zmienić.</p>
+              ) : (
+                <>
+                  <label>
+                    Rotacja
+                    <select
+                      value={rotationId}
+                      onChange={(event) => {
+                        setRotationId(event.target.value)
+                        setRotationStart(null)
+                        setRotationError('Zaznacz pierwszy i ostatni dzień zakresu.')
+                      }}
+                    >
+                      {schedule.rotations.map((rotation) => (
+                        <option key={rotation.id} value={rotation.id}>
+                          {rotation.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>{rotationError}</p>
+                  {rotationStart && (
+                    <span className="range-selection-date">
+                      Początek: {rotationStart}
+                    </span>
+                  )}
+                </>
+              )}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  setCalendarAction(null)
+                  setRotationStart(null)
+                  setRotationError('')
+                }}
+              >
+                Anuluj
+              </button>
+            </section>
+          )}
+          <Calendar
+            month={month}
+            schedule={schedule}
+            holidays={activeHolidays}
+            onMonthChange={setMonth}
+            selectionStart={rotationStart}
+            swipeDisabled={calendarAction !== null}
+            showWeekNumbers={preferences.showWeekNumbers}
+            onDaySelect={handleCalendarDaySelect}
+          />
+        </>
+      )
+    }
+    if (currentPage === 'reports') {
+      return (
+        <div className="reports-scroll-area">
+          <ReportsPage
+            month={month}
+            onMonthChange={setMonth}
+            report={report}
+            compensatoryDays={compensatoryDaysThisMonth}
+            shifts={monthShifts}
+            holidays={activeHolidays}
+          />
+        </div>
+      )
+    }
+    return (
+      <div className="settings-scroll-area">
+        <SettingsPage schedule={schedule} onChange={setSchedule} />
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell" data-theme={preferences.darkMode ? 'dark' : 'light'}>
-      <Sidebar
-        page={page}
-        schedule={schedule}
-        onNavigate={(nextPage) => {
-          setPage(nextPage)
-          setSelectedDate(null)
-          setCalendarAction(null)
-        }}
-      />
-      <main
-        className={`main-content${page === 'settings' ? ' settings-open' : page === 'reports' ? ' reports-open' : ''}`}
-      >
+      <Sidebar page={page} schedule={schedule} onNavigate={navigateTo} />
+      <main className={`main-content ${page}-open`}>
         <TopBar
           page={page}
           schedule={schedule}
           onScheduleChange={setSchedule}
           preferences={preferences}
           onPreferencesChange={setPreferences}
-          onNavigate={(nextPage) => {
-            setPage(nextPage)
-            setSelectedDate(null)
-            setCalendarAction(null)
-          }}
+          onNavigate={navigateTo}
         />
-        {page === 'calendar' ? (
-          <>
-            <section className="page-heading calendar-page-heading">
-              <div>
-                <div className="eyebrow">TWÓJ GRAFIK</div>
-                <h1>Kalendarz</h1>
-                <p>Zaplanuj swój grafik służb.</p>
-              </div>
-              <div className="calendar-heading-actions">
-                <CalendarAddMenu
-                  canAddRotation={schedule.rotations.length > 0}
-                  schedule={schedule}
-                  onAddShift={() => {
-                    setRotationStart(null)
-                    setCalendarAction('shift')
-                  }}
-                  onAddRotation={beginRotationPlacement}
-                />
-              </div>
-            </section>
-            {calendarAction && (
-              <section className="calendar-action-panel" aria-live="polite">
-                {calendarAction === 'shift' ? (
-                  <p>Wybierz dzień, który chcesz zmienić.</p>
-                ) : (
-                  <>
-                    <label>
-                      Rotacja
-                      <select
-                        value={rotationId}
-                        onChange={(event) => {
-                          setRotationId(event.target.value)
-                          setRotationStart(null)
-                          setRotationError('Zaznacz pierwszy i ostatni dzień zakresu.')
-                        }}
-                      >
-                        {schedule.rotations.map((rotation) => (
-                          <option key={rotation.id} value={rotation.id}>
-                            {rotation.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <p>{rotationError}</p>
-                    {rotationStart && (
-                      <span className="range-selection-date">
-                        Początek: {rotationStart}
-                      </span>
-                    )}
-                  </>
-                )}
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setCalendarAction(null)
-                    setRotationStart(null)
-                    setRotationError('')
-                  }}
-                >
-                  Anuluj
-                </button>
-              </section>
-            )}
-            <Calendar
-              month={month}
-              schedule={schedule}
-              holidays={activeHolidays}
-              onMonthChange={setMonth}
-              selectionStart={rotationStart}
-              swipeDisabled={calendarAction !== null}
-              showWeekNumbers={preferences.showWeekNumbers}
-              onDaySelect={handleCalendarDaySelect}
-            />
-          </>
-        ) : page === 'reports' ? (
-          <div className="reports-scroll-area">
-            <ReportsPage
-              month={month}
-              onMonthChange={setMonth}
-              report={report}
-              compensatoryDays={compensatoryDaysThisMonth}
-              shifts={monthShifts}
-              holidays={activeHolidays}
-            />
+        <div
+          className={`page-transition-stage${pageTransition ? ' is-transitioning' : ''}`}
+        >
+          {pageTransition && (
+            <div
+              className={`page-transition-panel page-transition-exit ${pageTransition.direction}`}
+              aria-hidden="true"
+              ref={(element) => {
+                if (element) element.inert = true
+              }}
+            >
+              {renderPageContent(pageTransition.from)}
+            </div>
+          )}
+          <div
+            key={page}
+            className={`page-transition-panel${pageTransition ? ` page-transition-enter ${pageTransition.direction}` : ''}`}
+          >
+            {renderPageContent(page)}
           </div>
-        ) : (
-          <div className="settings-scroll-area">
-            <SettingsPage schedule={schedule} onChange={setSchedule} />
-          </div>
-        )}
+        </div>
         {selectedDate && (
           <ShiftEditor
             date={selectedDate}

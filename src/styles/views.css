@@ -1,26 +1,3 @@
-.app-shell .calendar-card,
-.app-shell .reports-scroll-area,
-.app-shell .settings-scroll-area {
-  animation: active-view-enter 180ms ease-out both;
-}
-@keyframes active-view-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .app-shell .calendar-card,
-  .app-shell .reports-scroll-area,
-  .app-shell .settings-scroll-area {
-    animation: none;
-  }
-}
-
 .shared-month-label {
   padding: 0 5px;
   color: #303246;
@@ -767,9 +744,6 @@
 }
 
 @media (max-width: 650px) {
-  .main-content.reports-open {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
   .reports-open .topbar {
     height: calc(54px + env(safe-area-inset-top));
     flex-basis: calc(54px + env(safe-area-inset-top));
@@ -778,7 +752,7 @@
     padding-bottom: 15px;
   }
   .reports-scroll-area {
-    padding: 14px 0 15px;
+    padding: 0 0 15px;
   }
   .calendar-add-options .share-add-option {
     display: none;
