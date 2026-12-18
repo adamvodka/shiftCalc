@@ -1,6 +1,7 @@
 import { Button } from '../ui/Button'
 import { CircleArrowDown } from 'lucide-react'
 import { Icon } from '../ui/Icon'
+import type { CSSProperties } from 'react'
 import type { ScheduledShift } from '../../types/schedule'
 
 interface Props {
@@ -56,6 +57,7 @@ export function CalendarDayCell({
             className="holiday-indicator"
             title={holiday}
             aria-label={`Święto: ${holiday}`}
+            role="img"
           />
         )}
         {isCompensatoryDay && (
@@ -72,8 +74,8 @@ export function CalendarDayCell({
       <span className="day-cell-content">
         {shift && (
           <span
-            className={`event ${shift.source}`}
-            style={{ borderLeftColor: shift.color, backgroundColor: `${shift.color}1f` }}
+            className={`event ${shift.kind} ${shift.source}`}
+            style={{ '--shift-color': shift.color } as CSSProperties}
           >
             <span className="event-name">{shift.name}</span>
             <span className="event-mobile-label">

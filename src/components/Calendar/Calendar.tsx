@@ -215,7 +215,14 @@ export function Calendar({
         <div className="legend">
           {schedule.shiftDefinitions.map((definition) => (
             <span key={definition.id}>
-              <i className="legend-dot" style={{ backgroundColor: definition.color }} />
+              <i
+                className={`legend-dot ${definition.kind}`}
+                style={
+                  definition.kind === 'custom'
+                    ? ({ '--shift-color': definition.color } as CSSProperties)
+                    : undefined
+                }
+              />
               {definition.name}
             </span>
           ))}

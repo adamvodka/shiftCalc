@@ -19,13 +19,17 @@
   --muted: #64748B;
   --line: #E2E8F0;
 
-  --day-bg: #FEF3C7;
-  --day-text: #B45309;
+  --day-bg: #F2C66D;
+  --day-text: #3A2A10;
   --day-accent: #B45309;
+  --day-border: #C78A20;
+  --day-time: #4A3513;
 
-  --night-bg: #DBEAFE;
-  --night-text: #1E40AF;
+  --night-bg: #82A9D5;
+  --night-text: #10243D;
   --night-accent: #1E40AF;
+  --night-border: #5F8DBB;
+  --night-time: #1A3153;
 
   --holiday-bg: #FEE2E2;
   --holiday-text: #DC2626;
@@ -71,13 +75,17 @@
   --muted: #94A3B8;
   --line: #334155;
 
-  --day-bg: rgb(245 158 11 / 12%);
-  --day-text: #FDE68A;
-  --day-accent: #F59E0B;
+  --day-bg: #7A5A1C;
+  --day-text: #FFF4D6;
+  --day-accent: #C99A32;
+  --day-border: #C99A32;
+  --day-time: #FFF4D6;
 
-  --night-bg: rgb(56 189 248 / 12%);
-  --night-text: #BAE6FD;
-  --night-accent: #38BDF8;
+  --night-bg: #285B83;
+  --night-text: #F2F8FF;
+  --night-accent: #78AFCB;
+  --night-border: #78AFCB;
+  --night-time: #F2F8FF;
 
   --holiday-bg: rgb(248 113 113 / 12%);
   --holiday-text: #FECACA;
