@@ -7,11 +7,105 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #202338;
-  background: #f6f7fb;
+  color: #1E293B;
+  background: #F8FAFC;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --muted: #8d91a5;
-  --purple: #6558e8;
-  --line: #eceef4;
+
+  --app-background: #F8FAFC;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --accent: #1E293B;
+  --muted: #64748B;
+  --line: #E2E8F0;
+
+  --day-bg: #FEF3C7;
+  --day-text: #B45309;
+  --day-accent: #B45309;
+
+  --night-bg: #DBEAFE;
+  --night-text: #1E40AF;
+  --night-accent: #1E40AF;
+
+  --holiday-bg: #FEE2E2;
+  --holiday-text: #DC2626;
+  --holiday-accent: #DC2626;
+
+  --text-primary: #1E293B;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-subtle: #94A3B8;
+  --text-faint: #CBD5E1;
+  --surface-soft: #F8FAFC;
+  --surface-hover: #F1F5F9;
+  --surface-inset: #F1F5F9;
+  --surface-weekend: #F8FAFC;
+  --surface-muted: #F1F5F9;
+  --surface-holiday: var(--holiday-bg);
+  --interactive: var(--night-accent);
+  --interactive-text: var(--night-text);
+  --interactive-bg: var(--night-bg);
+  --interactive-hover-bg: #EFF6FF;
+  --interactive-border: #BFDBFE;
+  --focus-ring: var(--night-accent);
+  --status-good: #059669;
+  --status-warning: #D97706;
+  --status-error: #DC2626;
+  --compensatory-bg: #FFF7ED;
+  --compensatory-text: #B45309;
+  --shadow-soft: rgb(30 41 59 / 8%);
+  --shadow-medium: rgb(30 41 59 / 12%);
+  --shadow-strong: rgb(30 41 59 / 18%);
+}
+
+.app-shell[data-theme='dark'],
+[data-theme='dark'] {
+  color-scheme: dark;
+  color: #F8FAFC;
+  background: #0F172A;
+
+  --app-background: #0F172A;
+  --surface: #1E293B;
+  --border: #334155;
+  --accent: #F8FAFC;
+  --muted: #94A3B8;
+  --line: #334155;
+
+  --day-bg: rgb(245 158 11 / 12%);
+  --day-text: #FDE68A;
+  --day-accent: #F59E0B;
+
+  --night-bg: rgb(56 189 248 / 12%);
+  --night-text: #BAE6FD;
+  --night-accent: #38BDF8;
+
+  --holiday-bg: rgb(248 113 113 / 12%);
+  --holiday-text: #FECACA;
+  --holiday-accent: #F87171;
+
+  --text-primary: #E2E8F0;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-subtle: #94A3B8;
+  --text-faint: #64748B;
+  --surface-soft: #1E293B;
+  --surface-hover: #334155;
+  --surface-inset: #0F172A;
+  --surface-weekend: #1E293B;
+  --surface-muted: #0F172A;
+  --surface-holiday: var(--holiday-bg);
+  --interactive: var(--night-accent);
+  --interactive-text: var(--night-text);
+  --interactive-bg: var(--night-bg);
+  --interactive-hover-bg: rgb(56 189 248 / 12%);
+  --interactive-border: rgb(56 189 248 / 32%);
+  --focus-ring: var(--night-accent);
+  --status-good: #34D399;
+  --status-warning: #FBBF24;
+  --status-error: #F87171;
+  --compensatory-bg: rgb(245 158 11 / 12%);
+  --compensatory-text: #FCD34D;
+  --shadow-soft: rgb(0 0 0 / 8%);
+  --shadow-medium: rgb(0 0 0 / 12%);
+  --shadow-strong: rgb(0 0 0 / 18%);
 }
