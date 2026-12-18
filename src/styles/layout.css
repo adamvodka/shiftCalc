@@ -269,6 +269,7 @@
     display: none;
   }
   .main-content:has(.calendar-card) {
+    padding-top: env(safe-area-inset-top);
     padding-right: max(0px, env(safe-area-inset-right));
     padding-left: max(0px, env(safe-area-inset-left));
   }

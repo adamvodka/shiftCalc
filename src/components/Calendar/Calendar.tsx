@@ -66,7 +66,10 @@ export function Calendar({
     })
   }, [month])
   const holidayByDate = new Map(holidays.map((holiday) => [holiday.date, holiday.name]))
-  const todayKey = keyFor(new Date())
+  const now = new Date()
+  const todayKey = keyFor(now)
+  const isCurrentMonth =
+    month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth()
   const monthIndex = month.getFullYear() * 12 + month.getMonth()
   const canGoPrevious =
     !minMonth || monthIndex > minMonth.getFullYear() * 12 + minMonth.getMonth()
@@ -99,7 +102,7 @@ export function Calendar({
   return (
     <section className={`calendar-card${readOnly ? ' read-only-calendar' : ''}`}>
       <div className="calendar-toolbar">
-        <div className="calendar-toolbar-left">
+        <div className="month-navigation">
           <Button
             variant="icon"
             className="arrow"
@@ -138,20 +141,20 @@ export function Calendar({
           >
             <Icon icon={ChevronRight} size={19} />
           </Button>
-          {!readOnly && (
-            <Button
-              variant="secondary"
-              className="today-button"
-              onClick={() =>
-                onMonthChange(
-                  new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-                )
-              }
-            >
-              Dzisiaj
-            </Button>
-          )}
         </div>
+        {!readOnly && !isCurrentMonth && (
+          <Button
+            variant="quiet"
+            className="today-button"
+            onClick={() =>
+              onMonthChange(
+                new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+              )
+            }
+          >
+            Dzisiaj
+          </Button>
+        )}
       </div>
       <div
         className={`calendar-grid${showWeekNumbers ? ' show-week-numbers' : ''}`}

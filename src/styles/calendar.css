@@ -11,13 +11,28 @@
   justify-content: space-between;
   padding-bottom: 11px;
 }
-.calendar-toolbar-left {
+.month-navigation {
   display: flex;
   align-items: center;
-  gap: 9px;
-}
-.calendar-toolbar-left {
+  gap: 0;
   min-width: 0;
+  padding: 0;
+}
+.month-navigation .arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+.month-navigation .arrow:disabled {
+  opacity: 0.4;
+}
+.month-navigation .calendar-picker-trigger {
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-soft);
 }
 
 .month-switch {
@@ -126,7 +141,14 @@ select:focus-visible {
   cursor: pointer;
 }
 .today-button {
-  margin-left: 5px;
+  min-height: 34px;
+  margin-left: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font: 600 11px system-ui;
 }
 .calendar-add-menu {
   position: relative;
@@ -625,8 +647,8 @@ select:focus-visible {
     min-height: 0;
     flex: 1 1 auto;
     flex-direction: column;
-    margin-top: 8px;
-    padding: 11px 0 8px;
+    margin-top: 0;
+    padding: 10px 0 8px;
     border: 0;
     border-radius: 0;
     overflow: hidden;
@@ -635,36 +657,54 @@ select:focus-visible {
   .main-content .calendar-toolbar {
     display: grid;
     flex: none;
-    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
-    grid-template-areas: 'previous month next today';
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
     align-items: center;
-    gap: 2px 4px;
-    padding: 0 1px 8px;
+    gap: 0;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--surface-soft);
   }
-  .main-content .calendar-toolbar-left {
-    display: contents;
+  .main-content .month-navigation {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
-  .main-content .calendar-toolbar-left > .arrow:first-child {
-    grid-area: previous;
+  .main-content .month-navigation .arrow {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
   }
-  .main-content .calendar-toolbar-left > .month-switch {
-    grid-area: month;
-    justify-self: center;
+  .main-content .month-navigation .month-switch {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
   }
-  .main-content .calendar-toolbar-left > .arrow:nth-of-type(2) {
-    grid-area: next;
+  .main-content .month-navigation .calendar-picker {
+    width: 100%;
   }
-  .main-content .calendar-toolbar-left > .today-button {
-    grid-area: today;
-    justify-self: end;
+  .main-content .month-navigation .calendar-picker-trigger {
+    width: 100%;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface);
   }
-  .read-only-calendar .calendar-toolbar {
+  .main-content .today-button {
     display: flex;
-    gap: 4px;
-  }
-  .read-only-calendar .calendar-toolbar-left {
-    display: flex;
-    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 2px;
+    background: transparent;
+    color: var(--interactive-text);
+    white-space: nowrap;
   }
   .month-switch {
     min-width: 0;
@@ -678,7 +718,7 @@ select:focus-visible {
     max-width: 80px;
   }
   .today-button {
-    min-height: 40px;
+    min-height: 38px;
     padding: 6px 10px;
   }
   .view-button {
@@ -767,11 +807,10 @@ select:focus-visible {
     margin-top: 8px;
   }
   .ui-button--icon.arrow {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
   }
-  .today-button,
   .view-button,
   .calendar-picker-trigger {
     min-height: 44px;
@@ -921,8 +960,7 @@ select:focus-visible {
 .app-shell[data-theme='dark'] .event.night .event-time {
   color: var(--night-time);
 }
-.app-shell[data-theme='dark'] .calendar-picker-trigger,
-  .app-shell[data-theme='dark'] .today-button {
+.app-shell[data-theme='dark'] .calendar-picker-trigger {
   color: var(--text-primary);
   background: var(--surface-hover);
   border-color: var(--border);

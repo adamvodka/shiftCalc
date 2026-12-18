@@ -1,3 +1,26 @@
+.app-shell .calendar-card,
+.app-shell .reports-scroll-area,
+.app-shell .settings-scroll-area {
+  animation: active-view-enter 180ms ease-out both;
+}
+@keyframes active-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .calendar-card,
+  .app-shell .reports-scroll-area,
+  .app-shell .settings-scroll-area {
+    animation: none;
+  }
+}
+
 .shared-month-label {
   padding: 0 5px;
   color: #303246;
