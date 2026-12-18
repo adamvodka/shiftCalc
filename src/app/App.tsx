@@ -9,6 +9,7 @@ import { CalendarAddMenu } from '../components/Calendar/CalendarAddMenu'
 import {
   getStatutoryPolishHolidays,
   loadPolishHolidays,
+  readCachedPolishHolidays,
 } from '../features/holidays/polishHolidays'
 import { createDemoSchedule } from '../features/schedule/demoSchedule'
 import {
@@ -30,6 +31,7 @@ import {
   type SharedCalendarSnapshot,
 } from '../features/sharing/calendarShare'
 import { SharedCalendarPage } from '../components/Calendar/SharedCalendarPage'
+import { startAutomaticSync } from '../services/sync/appSync'
 
 type Page = 'calendar' | 'reports' | 'settings'
 type CalendarAction = 'shift' | 'rotation' | null
@@ -145,14 +147,21 @@ function PersonalApp() {
   }, [preferences.darkMode])
   useEffect(() => saveSchedule(schedule), [schedule])
   useEffect(() => saveUserPreferences(preferences), [preferences])
+  useEffect(() => startAutomaticSync(), [])
   const holidayYear = month.getFullYear()
   useEffect(() => {
     let isCurrent = true
     loadPolishHolidays(holidayYear).then((result) => {
       if (isCurrent) setHolidays(result)
     })
+    const handleSyncedData = () => {
+      const cached = readCachedPolishHolidays(holidayYear)
+      if (isCurrent && cached) setHolidays(cached)
+    }
+    window.addEventListener('shiftcalc:data-synced', handleSyncedData)
     return () => {
       isCurrent = false
+      window.removeEventListener('shiftcalc:data-synced', handleSyncedData)
     }
   }, [holidayYear])
   const activeHolidays = useMemo(() => {

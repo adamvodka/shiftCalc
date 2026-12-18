@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BarChart3, CalendarClock, CalendarDays, Settings } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarDays, RefreshCw, Settings } from 'lucide-react'
 import { Icon } from '../ui/Icon'
 import { AppSettingsPage } from '../Settings/AppSettingsPage'
 import type { ScheduleState } from '../../types/schedule'
 import type { UserPreferences } from '../../services/storage/userPreferences'
+import {
+  getSyncSnapshot,
+  subscribeSync,
+  syncAppData,
+  type SyncSnapshot,
+} from '../../services/sync/appSync'
 
 type Page = 'calendar' | 'reports' | 'settings'
 
@@ -26,6 +32,18 @@ export function TopBar({
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsMounted, setSettingsMounted] = useState(false)
+  const [sync, setSync] = useState<SyncSnapshot>(getSyncSnapshot)
+  const [appUpdate, setAppUpdate] = useState<(() => Promise<void>) | null>(null)
+  useEffect(() => subscribeSync(setSync), [])
+  useEffect(() => {
+    const handleUpdate = (event: Event) => {
+      const update = (event as CustomEvent<{ update: () => Promise<void> }>).detail
+        ?.update
+      if (update) setAppUpdate(() => update)
+    }
+    window.addEventListener('shiftcalc:app-update', handleUpdate)
+    return () => window.removeEventListener('shiftcalc:app-update', handleUpdate)
+  }, [])
   const openSettings = useCallback(() => {
     setSettingsMounted(true)
     window.requestAnimationFrame(() =>
@@ -60,9 +78,39 @@ export function TopBar({
         </span>
       </div>
       <div className="top-actions">
-        <span className="offline">
+        {appUpdate && (
+          <button
+            type="button"
+            className="app-update-button"
+            onClick={() => void appUpdate()}
+          >
+            Zastosuj aktualizację
+          </button>
+        )}
+        <button
+          type="button"
+          className="sync-button"
+          disabled={sync.status === 'syncing'}
+          onClick={() => void syncAppData()}
+          aria-label="Synchronizuj dane"
+          title={
+            sync.lastSuccess
+              ? `Ostatnia synchronizacja: ${new Date(sync.lastSuccess).toLocaleString('pl-PL')}`
+              : 'Jeszcze nie synchronizowano'
+          }
+        >
+          <RefreshCw className={sync.status === 'syncing' ? 'spinning' : ''} size={15} />
+          <span>{sync.status === 'syncing' ? 'Synchronizowanie' : 'Synchronizuj'}</span>
+        </button>
+        <span className={`offline ${sync.status}`}>
           <i />
-          Grafik zapisany lokalnie
+          {navigator.onLine
+            ? sync.status === 'error'
+              ? sync.message
+              : sync.lastSuccess
+                ? `Ostatnia synchronizacja: ${new Date(sync.lastSuccess).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}`
+                : 'Dane zapisane lokalnie'
+            : 'Tryb offline'}
         </span>
         <button
           className="icon-button"

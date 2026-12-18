@@ -194,6 +194,42 @@ body {
   background: #50c59b;
   margin-right: 7px;
 }
+.offline.offline i {
+  background: #dca85a;
+}
+.offline.error i {
+  background: #d66b6b;
+}
+.sync-button,
+.app-update-button {
+  min-height: 34px;
+  border: 1px solid #e8e9f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #666a7c;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.sync-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.app-update-button {
+  color: #fff;
+  border-color: #6574d6;
+  background: #6574d6;
+}
+.spinning {
+  animation: shiftcalc-spin 1s linear infinite;
+}
+@keyframes shiftcalc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .icon-button,
 .arrow,
 .dialog-close {
@@ -2169,6 +2205,23 @@ select:focus-visible {
   }
   .offline {
     display: none;
+  }
+  .top-actions {
+    gap: 8px;
+  }
+  .sync-button span {
+    display: none;
+  }
+  .sync-button {
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+  .app-update-button {
+    max-width: 110px;
+    min-height: 34px;
+    padding: 5px 8px;
+    line-height: 1.2;
   }
   .icon-button {
     display: none;

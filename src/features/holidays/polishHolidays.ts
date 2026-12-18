@@ -61,11 +61,18 @@ interface CachedHolidays {
   holidays: Holiday[]
 }
 
-function readCache(year: number): Holiday[] | undefined {
+export function readCachedPolishHolidays(year: number): Holiday[] | undefined {
   try {
     const raw = localStorage.getItem(`${CACHE_PREFIX}${year}`)
     if (!raw) return undefined
-    return (JSON.parse(raw) as CachedHolidays).holidays
+    const cached = JSON.parse(raw) as CachedHolidays
+    if (!Array.isArray(cached.holidays) || cached.holidays.length === 0) return undefined
+    return cached.holidays.filter(
+      (holiday) =>
+        typeof holiday?.date === 'string' &&
+        holiday.date.startsWith(`${year}-`) &&
+        typeof holiday.name === 'string',
+    )
   } catch {
     return undefined
   }
@@ -88,15 +95,28 @@ function mergeHolidays(year: number, apiHolidays: NagerHoliday[]): Holiday[] {
 
 /** Refresh the local holiday cache when online; statutory dates remain available offline. */
 export async function loadPolishHolidays(year: number): Promise<Holiday[]> {
-  const cached = readCache(year)
+  const cached = readCachedPolishHolidays(year)
   try {
-    const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 4000)
+    return await refreshPolishHolidays(year)
+  } catch {
+    return cached ?? getStatutoryPolishHolidays(year)
+  }
+}
+
+export async function refreshPolishHolidays(year: number): Promise<Holiday[]> {
+  if (!navigator.onLine) throw new Error('Brak połączenia z internetem.')
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 4000)
+  try {
     const response = await fetch(`https://nagerholidays.com/api/v4/Holidays/PL/${year}`, {
       signal: controller.signal,
-    }).finally(() => window.clearTimeout(timeout))
+    })
     if (!response.ok) throw new Error(`Holiday API returned ${response.status}`)
-    const merged = mergeHolidays(year, (await response.json()) as NagerHoliday[])
+    const payload: unknown = await response.json()
+    if (!Array.isArray(payload)) throw new Error('Niepoprawna odpowiedź API świąt.')
+    if (payload.length === 0) throw new Error('Odpowiedź API nie zawierała świąt.')
+    const merged = mergeHolidays(year, payload as NagerHoliday[])
+    if (merged.length === 0) throw new Error('Odpowiedź API nie zawierała świąt.')
     try {
       localStorage.setItem(
         `${CACHE_PREFIX}${year}`,
@@ -106,8 +126,8 @@ export async function loadPolishHolidays(year: number): Promise<Holiday[]> {
       // The bundled statutory list still works when local storage is unavailable.
     }
     return merged
-  } catch {
-    return cached ?? getStatutoryPolishHolidays(year)
+  } finally {
+    window.clearTimeout(timeout)
   }
 }
 
