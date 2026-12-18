@@ -317,7 +317,6 @@ function PersonalApp() {
               <div className="calendar-heading-actions">
                 <CalendarAddMenu
                   canAddRotation={schedule.rotations.length > 0}
-                  floating
                   schedule={schedule}
                   onAddShift={() => {
                     setRotationStart(null)

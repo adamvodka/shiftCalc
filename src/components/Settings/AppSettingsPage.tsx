@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { RefreshCw, X } from 'lucide-react'
 import { AppearanceSettings } from './AppearanceSettings'
 import { BackupSettings } from './BackupSettings'
 import { CalendarShareAction } from '../Calendar/CalendarShareAction'
 import { Icon } from '../ui/Icon'
 import type { ScheduleState } from '../../types/schedule'
 import type { UserPreferences } from '../../services/storage/userPreferences'
+import {
+  getSyncSnapshot,
+  subscribeSync,
+  syncAppData,
+  type SyncSnapshot,
+} from '../../services/sync/appSync'
 
 interface Props {
   schedule: ScheduleState
@@ -25,6 +31,8 @@ export function AppSettingsPage({
   isOpen,
 }: Props) {
   const [tab, setTab] = useState<'appearance' | 'data'>('appearance')
+  const [sync, setSync] = useState<SyncSnapshot>(getSyncSnapshot)
+  useEffect(() => subscribeSync(setSync), [])
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
@@ -89,7 +97,37 @@ export function AppSettingsPage({
               onChange={onPreferencesChange}
             />
           ) : (
-            <BackupSettings schedule={schedule} onChange={onScheduleChange} />
+            <>
+              <BackupSettings schedule={schedule} onChange={onScheduleChange} />
+              <section className="sync-settings-card" aria-label="Synchronizacja danych">
+                <div>
+                  <h3>Synchronizacja</h3>
+                  <p>
+                    {navigator.onLine
+                      ? sync.status === 'error'
+                        ? sync.message
+                        : sync.lastSuccess
+                          ? `Ostatnia synchronizacja: ${new Date(sync.lastSuccess).toLocaleString('pl-PL')}`
+                          : 'Dane zapisane lokalnie'
+                      : 'Tryb offline'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="sync-button"
+                  disabled={sync.status === 'syncing'}
+                  onClick={() => void syncAppData()}
+                >
+                  <RefreshCw
+                    className={sync.status === 'syncing' ? 'spinning' : ''}
+                    size={15}
+                  />
+                  <span>
+                    {sync.status === 'syncing' ? 'Synchronizowanie' : 'Synchronizuj dane'}
+                  </span>
+                </button>
+              </section>
+            </>
           )}
         </div>
         <footer className="app-settings-drawer-footer">

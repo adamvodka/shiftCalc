@@ -172,6 +172,46 @@
   border: 1px solid var(--border);
   background: var(--surface);
 }
+.sync-settings-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.sync-settings-card h3 {
+  margin: 0 0 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.sync-settings-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.sync-settings-card .sync-button {
+  flex: 0 0 auto;
+}
+.settings-update-button {
+  width: 100%;
+  justify-content: center;
+  margin-top: 10px;
+}
+@media (max-width: 650px) {
+  .sync-settings-card {
+    align-items: flex-start;
+  }
+  .sync-settings-card .sync-button {
+    width: auto;
+  }
+  .sync-settings-card .sync-button span {
+    display: inline;
+  }
+}
 .app-shell[data-theme='dark'] .app-settings-drawer-footer {
   border-color: var(--border);
   color: var(--text-muted);
@@ -918,28 +958,28 @@
   }
 }
 .app-shell[data-theme='dark'] .app-settings-drawer,
-  .app-shell[data-theme='dark'] .settings-card,
-  .app-shell[data-theme='dark'] .report-card,
-  .app-shell[data-theme='dark'] .backup-card,
-  .app-shell[data-theme='dark'] .restore-preview,
-  .app-shell[data-theme='dark'] .report-metric,
-  .app-shell[data-theme='dark'] .settings-form {
+.app-shell[data-theme='dark'] .settings-card,
+.app-shell[data-theme='dark'] .report-card,
+.app-shell[data-theme='dark'] .backup-card,
+.app-shell[data-theme='dark'] .restore-preview,
+.app-shell[data-theme='dark'] .report-metric,
+.app-shell[data-theme='dark'] .settings-form {
   color: #e6e8f0;
   background: #222532;
   border-color: #383b4b;
 }
 .app-shell[data-theme='dark'] .settings-intro h2,
-  .app-shell[data-theme='dark'] .settings-form h3,
-  .app-shell[data-theme='dark'] .report-card h2,
-  .app-shell[data-theme='dark'] .report-card h3,
-  .app-shell[data-theme='dark'] .shared-month-label,
-  .app-shell[data-theme='dark'] .restore-preview strong,
-  .app-shell[data-theme='dark'] .preference-copy strong {
+.app-shell[data-theme='dark'] .settings-form h3,
+.app-shell[data-theme='dark'] .report-card h2,
+.app-shell[data-theme='dark'] .report-card h3,
+.app-shell[data-theme='dark'] .shared-month-label,
+.app-shell[data-theme='dark'] .restore-preview strong,
+.app-shell[data-theme='dark'] .preference-copy strong {
   color: #e6e8f0;
 }
 .app-shell[data-theme='dark'] .settings-tabs,
-  .app-shell[data-theme='dark'] .report-table-row,
-  .app-shell[data-theme='dark'] .preference-row {
+.app-shell[data-theme='dark'] .report-table-row,
+.app-shell[data-theme='dark'] .preference-row {
   border-color: #363949;
 }
 .app-shell[data-theme='dark'] .preference-icon {
@@ -967,10 +1007,10 @@
   background: #303343;
 }
 .app-shell[data-theme='dark'] .settings-intro p,
-  .app-shell[data-theme='dark'] .empty-state,
-  .app-shell[data-theme='dark'] .report-note,
-  .app-shell[data-theme='dark'] .report-basis,
-  .app-shell[data-theme='dark'] .preference-copy small {
+.app-shell[data-theme='dark'] .empty-state,
+.app-shell[data-theme='dark'] .report-note,
+.app-shell[data-theme='dark'] .report-basis,
+.app-shell[data-theme='dark'] .preference-copy small {
   color: #a0a5b8;
 }
 .app-shell[data-theme='dark'] .preference-row {
@@ -990,7 +1030,7 @@
   color: #e6e8f0;
 }
 .app-shell[data-theme='dark'] .share-calendar-dialog .share-description,
-  .app-shell[data-theme='dark'] .share-range-form label {
+.app-shell[data-theme='dark'] .share-range-form label {
   color: #a0a5b8;
 }
 .app-shell[data-theme='dark'] .share-calendar-dialog .dialog-close {
@@ -1001,7 +1041,7 @@
   border-color: #383b4b;
 }
 .app-shell[data-theme='dark'] .report-table-head,
-  .app-shell[data-theme='dark'] .report-table-total {
+.app-shell[data-theme='dark'] .report-table-total {
   background: #292c3a;
 }
 .app-shell[data-theme='dark'] .report-table-row strong {
@@ -1024,7 +1064,7 @@
   background: #292c3a;
 }
 .app-shell[data-theme='dark'] .report-metric > span,
-  .app-shell[data-theme='dark'] .report-metric small {
+.app-shell[data-theme='dark'] .report-metric small {
   color: #a0a5b8;
 }
 .app-shell[data-theme='dark'] .report-metric strong {

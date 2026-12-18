@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BarChart3, CalendarClock, CalendarDays, RefreshCw, Settings } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarDays, Settings } from 'lucide-react'
 import { Icon } from '../ui/Icon'
 import { AppSettingsPage } from '../Settings/AppSettingsPage'
 import type { ScheduleState } from '../../types/schedule'
@@ -7,7 +7,6 @@ import type { UserPreferences } from '../../services/storage/userPreferences'
 import {
   getSyncSnapshot,
   subscribeSync,
-  syncAppData,
   type SyncSnapshot,
 } from '../../services/sync/appSync'
 
@@ -59,67 +58,58 @@ export function TopBar({
   }, [settingsMounted, settingsOpen])
 
   return (
-    <header className="topbar">
-      <div className="mobile-page-title">
-        <span className="mobile-page-title-icon">
-          <Icon
-            icon={
-              page === 'calendar'
-                ? CalendarDays
-                : page === 'reports'
-                  ? BarChart3
-                  : CalendarClock
-            }
-            size={19}
-          />
-        </span>
-        <span>
-          {page === 'calendar' ? 'Kalendarz' : page === 'reports' ? 'Raporty' : 'Zmiany'}
-        </span>
-      </div>
-      <div className="top-actions">
-        {appUpdate && (
+    <>
+      <header className="topbar">
+        <div className="mobile-page-title">
+          <span className="mobile-page-title-icon">
+            <Icon
+              icon={
+                page === 'calendar'
+                  ? CalendarDays
+                  : page === 'reports'
+                    ? BarChart3
+                    : CalendarClock
+              }
+              size={19}
+            />
+          </span>
+          <span>
+            {page === 'calendar'
+              ? 'Kalendarz'
+              : page === 'reports'
+                ? 'Raporty'
+                : 'Zmiany'}
+          </span>
+        </div>
+        <div className="top-actions">
+          {appUpdate && (
+            <button
+              type="button"
+              className="app-update-button"
+              onClick={() => void appUpdate()}
+            >
+              Zastosuj aktualizację
+            </button>
+          )}
+          <span className={`offline ${sync.status}`}>
+            <i />
+            {navigator.onLine
+              ? sync.status === 'error'
+                ? sync.message
+                : sync.lastSuccess
+                  ? `Ostatnia synchronizacja: ${new Date(sync.lastSuccess).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}`
+                  : 'Dane zapisane lokalnie'
+              : 'Tryb offline'}
+          </span>
           <button
-            type="button"
-            className="app-update-button"
-            onClick={() => void appUpdate()}
+            className="icon-button"
+            aria-label="Ustawienia aplikacji"
+            onClick={openSettings}
           >
-            Zastosuj aktualizację
+            <Icon icon={Settings} size={18} />
           </button>
-        )}
-        <button
-          type="button"
-          className="sync-button"
-          disabled={sync.status === 'syncing'}
-          onClick={() => void syncAppData()}
-          aria-label="Synchronizuj dane"
-          title={
-            sync.lastSuccess
-              ? `Ostatnia synchronizacja: ${new Date(sync.lastSuccess).toLocaleString('pl-PL')}`
-              : 'Jeszcze nie synchronizowano'
-          }
-        >
-          <RefreshCw className={sync.status === 'syncing' ? 'spinning' : ''} size={15} />
-          <span>{sync.status === 'syncing' ? 'Synchronizowanie' : 'Synchronizuj'}</span>
-        </button>
-        <span className={`offline ${sync.status}`}>
-          <i />
-          {navigator.onLine
-            ? sync.status === 'error'
-              ? sync.message
-              : sync.lastSuccess
-                ? `Ostatnia synchronizacja: ${new Date(sync.lastSuccess).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}`
-                : 'Dane zapisane lokalnie'
-            : 'Tryb offline'}
-        </span>
-        <button
-          className="icon-button"
-          aria-label="Ustawienia aplikacji"
-          onClick={openSettings}
-        >
-          <Icon icon={Settings} size={18} />
-        </button>
-      </div>
+        </div>
+      </header>
       <nav className="mobile-bottom-nav" aria-label="Nawigacja główna">
         <button
           type="button"
@@ -168,6 +158,6 @@ export function TopBar({
           isOpen={settingsOpen}
         />
       )}
-    </header>
+    </>
   )
 }

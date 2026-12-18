@@ -574,6 +574,7 @@ select:focus-visible {
     display: none;
   }
   .calendar-page-heading .calendar-heading-actions {
+    display: none;
     height: 0;
   }
   .calendar-add-menu.floating-add-menu {
