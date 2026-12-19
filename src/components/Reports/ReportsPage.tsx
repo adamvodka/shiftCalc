@@ -1,10 +1,7 @@
 import type { MonthlyReport } from '../../features/reports/monthlyReport'
 import { getShiftDurationHours } from '../../features/schedule/scheduleEngine'
 import type { Holiday, ScheduledShift } from '../../types/schedule'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Button } from '../ui/Button'
-import { Icon } from '../ui/Icon'
-import { CalendarPicker } from '../Calendar/CalendarPicker'
+import { CalendarPeriodPicker } from '../Calendar/CalendarPeriodPicker'
 
 interface Props {
   month: Date
@@ -14,10 +11,6 @@ interface Props {
   shifts: ScheduledShift[]
   holidays: Holiday[]
 }
-
-const monthNames = Array.from({ length: 12 }, (_, index) =>
-  new Intl.DateTimeFormat('pl-PL', { month: 'long' }).format(new Date(2020, index, 1)),
-)
 
 function plannedShiftLabel(count: number) {
   if (count === 1) return '1 zaplanowana służba'
@@ -35,8 +28,6 @@ export function ReportsPage({
   shifts,
   holidays,
 }: Props) {
-  const currentYear = new Date().getFullYear()
-  const years = Array.from({ length: 51 }, (_, index) => currentYear - 20 + index)
   const shiftsByDate = new Map(shifts.map((shift) => [shift.date, shift]))
   const holidayWorkDays = holidays
     .filter((holiday) =>
@@ -58,41 +49,11 @@ export function ReportsPage({
       </section>
       <section className="report-card">
         <div className="report-toolbar">
-          <div className="report-period">
-            <Button
-              variant="icon"
-              className="arrow"
-              aria-label="Poprzedni miesiąc"
-              onClick={() =>
-                onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))
-              }
-            >
-              <Icon icon={ChevronLeft} size={18} />
-            </Button>
-            <CalendarPicker
-              label="Miesiąc raportu"
-              value={month.getMonth()}
-              options={monthNames.map((label, value) => ({ label, value }))}
-              onChange={(value) => onMonthChange(new Date(month.getFullYear(), value, 1))}
-            />
-            <CalendarPicker
-              label="Rok raportu"
-              className="year-select"
-              value={month.getFullYear()}
-              options={years.map((year) => ({ label: String(year), value: year }))}
-              onChange={(value) => onMonthChange(new Date(value, month.getMonth(), 1))}
-            />
-            <Button
-              variant="icon"
-              className="arrow"
-              aria-label="Następny miesiąc"
-              onClick={() =>
-                onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))
-              }
-            >
-              <Icon icon={ChevronRight} size={18} />
-            </Button>
-          </div>
+          <CalendarPeriodPicker
+            month={month}
+            onMonthChange={onMonthChange}
+            className="report-period"
+          />
           <span className="report-basis">Pełny etat · miesiąc kalendarzowy</span>
         </div>
         <div className="report-metrics">
@@ -170,8 +131,8 @@ export function ReportsPage({
             </strong>
           </div>
           <p className="report-note compact-note">
-            Cała służba jest przypisana do dnia rozpoczęcia. Służba rozpoczęta w święto
-            w całości liczy się jako świąteczna.
+            Cała służba jest przypisana do dnia rozpoczęcia. Służba rozpoczęta w święto w
+            całości liczy się jako świąteczna.
           </p>
         </article>
       </section>

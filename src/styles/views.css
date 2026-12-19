@@ -601,9 +601,8 @@
 .report-period {
   gap: 9px;
 }
-.report-period .calendar-picker-trigger {
-  padding: 7px 9px;
-  font-size: 12px;
+.report-period.calendar-period-picker {
+  gap: 0;
 }
 .report-basis {
   color: #8f93a4;
@@ -772,12 +771,7 @@
     flex-direction: column;
   }
   .report-period {
-    gap: 4px;
-  }
-  .report-period select {
-    max-width: 110px;
-    padding: 7px 5px;
-    font-size: 10px;
+    gap: 0;
   }
   .report-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));

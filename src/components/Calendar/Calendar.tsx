@@ -1,11 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { Fragment } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CalendarDayCell } from './CalendarDayCell'
-import { CalendarPicker } from './CalendarPicker'
+import { CalendarPeriodPicker } from './CalendarPeriodPicker'
 import { Button } from '../ui/Button'
-import { Icon } from '../ui/Icon'
 import { resolveDay } from '../../features/schedule/scheduleEngine'
 import type { Holiday, ScheduleState } from '../../types/schedule'
 
@@ -102,54 +100,27 @@ export function Calendar({
   return (
     <section className={`calendar-card${readOnly ? ' read-only-calendar' : ''}`}>
       <div className="calendar-toolbar">
-        <div className="month-navigation">
-          <Button
-            variant="icon"
-            className="arrow"
-            aria-label="Poprzedni miesiąc"
-            disabled={!canGoPrevious}
-            onClick={() =>
-              onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))
-            }
-          >
-            <Icon icon={ChevronLeft} size={19} />
-          </Button>
-          {readOnly ? (
+        {readOnly ? (
+          <div className="month-navigation">
             <strong className="shared-month-label">
               {monthNames[month.getMonth()]} {month.getFullYear()}
             </strong>
-          ) : (
-            <div className="month-switch">
-              <CalendarPicker
-                label="Miesiąc"
-                value={month.getMonth()}
-                options={monthNames.map((label, value) => ({ label, value }))}
-                onChange={(value) =>
-                  onMonthChange(new Date(month.getFullYear(), value, 1))
-                }
-              />
-            </div>
-          )}
-          <Button
-            variant="icon"
-            className="arrow"
-            aria-label="Następny miesiąc"
-            disabled={!canGoNext}
-            onClick={() =>
-              onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))
-            }
-          >
-            <Icon icon={ChevronRight} size={19} />
-          </Button>
-        </div>
+          </div>
+        ) : (
+          <CalendarPeriodPicker
+            month={month}
+            onMonthChange={onMonthChange}
+            className="month-navigation"
+            previousDisabled={!canGoPrevious}
+            nextDisabled={!canGoNext}
+          />
+        )}
         {!readOnly && !isCurrentMonth && (
           <Button
             variant="quiet"
             className="today-button"
             onClick={() =>
-              onMonthChange(
-                new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-              )
+              onMonthChange(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
             }
           >
             Dzisiaj

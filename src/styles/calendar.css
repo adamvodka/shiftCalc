@@ -18,14 +18,188 @@
   min-width: 0;
   padding: 0;
 }
-.month-navigation .arrow {
-  width: 34px;
-  height: 34px;
+.calendar-period-picker .arrow {
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   color: var(--text-secondary);
 }
-.month-navigation .arrow:disabled {
+.calendar-period-picker .arrow:disabled {
   opacity: 0.4;
+}
+.calendar-period-trigger {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font: 700 14px system-ui;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.calendar-period-trigger:hover,
+.calendar-period-trigger[aria-expanded='true'] {
+  background: var(--interactive-bg);
+}
+.calendar-period-chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 140ms ease;
+}
+.calendar-period-trigger[aria-expanded='true'] .calendar-period-chevron {
+  transform: rotate(180deg);
+}
+.calendar-period-picker {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+.calendar-period-backdrop {
+  position: fixed;
+  z-index: 140;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(15 23 42 / 45%);
+}
+.calendar-period-dialog {
+  width: min(420px, 100%);
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 20px 60px var(--shadow-strong);
+}
+.calendar-period-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calendar-period-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+}
+.calendar-period-header .ui-button {
+  min-height: 36px;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.calendar-period-header .calendar-period-done {
+  justify-self: end;
+  color: var(--interactive);
+  font-weight: 700;
+}
+.calendar-period-wheels {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.calendar-period-wheel-column {
+  width: min(140px, 50%);
+  min-width: 0;
+}
+.calendar-period-wheel-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: center;
+}
+.calendar-period-wheel {
+  position: relative;
+  height: 200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.calendar-period-wheel::-webkit-scrollbar {
+  display: none;
+}
+.calendar-period-wheel-items {
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--wheel-padding);
+}
+.calendar-period-wheel-option {
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 40px;
+  flex: 0 0 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 15px system-ui;
+  text-align: center;
+  text-transform: capitalize;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.calendar-period-wheel-option.selected {
+  color: var(--interactive);
+  font-weight: 700;
+}
+.calendar-period-wheel-highlight {
+  position: absolute;
+  z-index: 0;
+  top: var(--wheel-padding);
+  right: 0;
+  left: 0;
+  height: 40px;
+  border-block: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  pointer-events: none;
+}
+.calendar-period-wheel-mask {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  height: var(--wheel-padding);
+  pointer-events: none;
+}
+.calendar-period-wheel-mask-top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--surface) 10%, transparent);
+}
+.calendar-period-wheel-mask-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--surface) 10%, transparent);
+}
+.app-shell[data-theme='dark'] .calendar-period-trigger {
+  background: var(--surface-soft);
+}
+.app-shell[data-theme='dark'] .calendar-period-trigger:hover,
+.app-shell[data-theme='dark'] .calendar-period-trigger[aria-expanded='true'] {
+  background: var(--surface-hover);
+}
+.calendar-period-backdrop[data-theme='dark'] .calendar-period-header .ui-button {
+  color: var(--text-secondary);
+}
+.calendar-period-backdrop[data-theme='dark']
+  .calendar-period-header
+  .calendar-period-done {
+  color: var(--interactive);
 }
 .month-navigation .calendar-picker-trigger {
   min-height: 36px;
@@ -438,8 +612,8 @@ select:focus-visible {
 }
 .event.compensatory-indicator {
   border: 0;
-  background: #10B981;
-  color: #063C2C;
+  background: #10b981;
+  color: #063c2c;
   font-weight: 700;
   text-align: center;
 }
@@ -454,7 +628,9 @@ select:focus-visible {
   background: var(--interactive);
   color: var(--surface);
   font-weight: 700;
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--interactive);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px var(--interactive);
 }
 .event {
   font-size: 9px;
@@ -483,8 +659,8 @@ select:focus-visible {
 }
 .event.custom {
   border: 0;
-  background: color-mix(in srgb, var(--shift-color) 82%, #1E293B);
-  color: #FFFFFF;
+  background: color-mix(in srgb, var(--shift-color) 82%, #1e293b);
+  color: #ffffff;
 }
 .event-name,
 .event-time {
@@ -543,7 +719,7 @@ select:focus-visible {
   background: var(--night-bg);
 }
 .legend-dot.custom {
-  background: color-mix(in srgb, var(--shift-color) 82%, #1E293B);
+  background: color-mix(in srgb, var(--shift-color) 82%, #1e293b);
 }
 .legend-holiday {
   display: inline-block;
@@ -562,8 +738,8 @@ select:focus-visible {
   place-items: center;
   border: 0;
   border-radius: 6px;
-  background: #10B981;
-  color: #063C2C;
+  background: #10b981;
+  color: #063c2c;
   font-size: 9px;
   font-style: normal;
   font-weight: 800;
@@ -585,6 +761,15 @@ select:focus-visible {
 }
 
 @media (max-width: 650px) {
+  .calendar-period-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+  .calendar-period-dialog {
+    width: 100%;
+    padding: 16px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
   .calendar-page-heading {
     height: 0;
     min-height: 0;
@@ -667,7 +852,7 @@ select:focus-visible {
   .main-content .month-navigation {
     display: grid;
     width: 100%;
-    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
     align-items: center;
     gap: 0;
     padding: 0;
@@ -676,9 +861,9 @@ select:focus-visible {
     background: transparent;
   }
   .main-content .month-navigation .arrow {
-    width: 38px;
-    min-width: 38px;
-    height: 38px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
   }
   .main-content .month-navigation .month-switch {
     width: 100%;
@@ -694,6 +879,11 @@ select:focus-visible {
     border: 0;
     border-radius: 999px;
     background: var(--surface);
+  }
+  .main-content .month-navigation .calendar-period-trigger {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
   }
   .main-content .today-button {
     display: flex;
@@ -811,6 +1001,11 @@ select:focus-visible {
     min-width: 38px;
     height: 38px;
   }
+  .calendar-period-picker .arrow {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+  }
   .view-button,
   .calendar-picker-trigger {
     min-height: 44px;
@@ -887,23 +1082,23 @@ select:focus-visible {
   }
 }
 .app-shell[data-theme='dark'] .calendar-card,
-  .app-shell[data-theme='dark'] .calendar-picker-options,
-  .app-shell[data-theme='dark'] .calendar-add-options {
+.app-shell[data-theme='dark'] .calendar-picker-options,
+.app-shell[data-theme='dark'] .calendar-add-options {
   color: var(--text-primary);
   background: var(--surface-soft);
   border-color: var(--border);
 }
 .app-shell[data-theme='dark'] .calendar-grid,
-  .app-shell[data-theme='dark'] .weekday,
-  .app-shell[data-theme='dark'] .week-number,
-  .app-shell[data-theme='dark'] .day-cell {
+.app-shell[data-theme='dark'] .weekday,
+.app-shell[data-theme='dark'] .week-number,
+.app-shell[data-theme='dark'] .day-cell {
   border-color: var(--calendar-grid-line);
 }
 .app-shell[data-theme='dark'] .calendar-grid {
   border-color: var(--calendar-grid-line);
 }
 .app-shell[data-theme='dark'] .weekday,
-  .app-shell[data-theme='dark'] .week-number-heading {
+.app-shell[data-theme='dark'] .week-number-heading {
   color: #d8dae6;
   background: #292c3a;
   border-color: #383b4b;
@@ -916,9 +1111,9 @@ select:focus-visible {
   background: var(--surface-inset);
 }
 .app-shell[data-theme='dark'] .day-cell,
-  .app-shell[data-theme='dark'] .day-cell:nth-child(7n + 6),
-  .app-shell[data-theme='dark'] .day-cell:nth-child(7n + 7),
-  .app-shell[data-theme='dark'] .day-cell.weekend {
+.app-shell[data-theme='dark'] .day-cell:nth-child(7n + 6),
+.app-shell[data-theme='dark'] .day-cell:nth-child(7n + 7),
+.app-shell[data-theme='dark'] .day-cell.weekend {
   color: var(--text-primary);
   background: var(--surface-inset);
 }
@@ -952,11 +1147,11 @@ select:focus-visible {
   color: var(--text-secondary);
 }
 .app-shell[data-theme='dark'] .event.custom {
-  background: color-mix(in srgb, var(--shift-color) 68%, #0F172A);
-  color: #FFFFFF;
+  background: color-mix(in srgb, var(--shift-color) 68%, #0f172a);
+  color: #ffffff;
 }
 .app-shell[data-theme='dark'] .legend-dot.custom {
-  background: color-mix(in srgb, var(--shift-color) 68%, #0F172A);
+  background: color-mix(in srgb, var(--shift-color) 68%, #0f172a);
 }
 .app-shell[data-theme='dark'] .event.day .event-time {
   color: var(--day-time);
