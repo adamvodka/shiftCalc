@@ -25,6 +25,10 @@
   --day-border: #C78A20;
   --day-time: #4A3513;
 
+  --custom-shift-color-base: #1E293B;
+  --custom-shift-color-mix: 82%;
+  --shift-custom-text: #FFFFFF;
+
   --night-bg: #82A9D5;
   --night-text: #10243D;
   --night-accent: #1E40AF;
@@ -80,6 +84,9 @@
   --day-accent: #C99A32;
   --day-border: #C99A32;
   --day-time: #FFF4D6;
+
+  --custom-shift-color-base: #0F172A;
+  --custom-shift-color-mix: 68%;
 
   --night-bg: #285B83;
   --night-text: #F2F8FF;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { DatePicker } from '../ui/DatePicker'
 import { Icon } from '../ui/Icon'
@@ -37,13 +37,16 @@ function formatDate(date: string) {
 
 function shiftCycle(rotation: Rotation, schedule: ScheduleState) {
   return rotation.steps.map((step) => {
-    if (step.type === 'off') return { name: 'Wolne', color: undefined, off: true }
+    if (step.type === 'off') {
+      return { name: 'Wolne', color: undefined, kind: undefined, off: true }
+    }
     const definition = schedule.shiftDefinitions.find(
       (candidate) => candidate.id === step.shiftId,
     )
     return {
       name: definition?.name ?? 'Brak zmiany',
       color: definition?.color,
+      kind: definition?.kind ?? 'custom',
       off: false,
     }
   })
@@ -270,14 +273,15 @@ export function RotationSettings({ schedule, onChange }: Props) {
               <div className="cycle-preview">
                 {shiftCycle(rotation, schedule).map((step, index) => (
                   <span
-                    className={step.off ? 'cycle-preview-off' : 'cycle-preview-shift'}
+                    className={
+                      step.off
+                        ? 'cycle-preview-off'
+                        : `cycle-preview-shift cycle-preview-${step.kind}`
+                    }
                     key={`${rotation.id}-${index}`}
                     style={
                       step.color
-                        ? {
-                            borderLeftColor: step.color,
-                            backgroundColor: `${step.color}24`,
-                          }
+                        ? ({ '--shift-color': step.color } as CSSProperties)
                         : undefined
                     }
                   >

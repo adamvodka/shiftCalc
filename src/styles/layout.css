@@ -460,16 +460,18 @@
     cursor: pointer;
   }
   .mobile-bottom-nav button.active {
-    color: var(--interactive-text);
-    background: var(--interactive-bg);
+    color: var(--interactive);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--interactive) 10%, var(--surface));
   }
   .mobile-bottom-nav.settings-open button:not(:last-child) {
     opacity: 0.45;
     cursor: not-allowed;
   }
   .mobile-bottom-nav.settings-open button:last-child {
-    color: var(--interactive-text);
-    background: var(--interactive-bg);
+    color: var(--interactive);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--interactive) 10%, var(--surface));
   }
   .mobile-bottom-nav button svg {
     flex: none;
@@ -487,8 +489,8 @@
     color: var(--text-secondary);
   }
   .app-shell[data-theme='dark'] .mobile-bottom-nav button.active {
-    color: var(--interactive-text);
-    background: var(--interactive-bg);
+    color: var(--interactive);
+    background: color-mix(in srgb, var(--interactive) 18%, var(--surface-soft));
   }
   .top-actions {
     gap: 12px;
@@ -547,8 +549,8 @@
     background: var(--interactive-bg);
   }
   .mobile-bottom-nav button:hover:not(.active) {
-    color: var(--interactive-text);
-    background: var(--interactive-bg);
+    color: var(--interactive);
+    background: color-mix(in srgb, var(--interactive) 8%, var(--surface));
   }
   .app-shell[data-theme='dark'] .sidebar .desktop-share-button:hover,
   .app-shell[data-theme='dark'] .nav-item:hover:not(.active) {
@@ -647,8 +649,8 @@
 @media (hover: hover) and (pointer: fine) {
   .app-shell[data-theme='dark'] .nav-item:hover:not(.active),
   .app-shell[data-theme='dark'] .mobile-bottom-nav button:hover:not(.active) {
-    color: var(--interactive-text);
-    background: var(--interactive-hover-bg);
+    color: var(--interactive);
+    background: color-mix(in srgb, var(--interactive) 14%, var(--surface-soft));
   }
   .app-shell[data-theme='dark'] .muted-day:hover {
     background: var(--surface-hover);

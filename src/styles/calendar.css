@@ -665,8 +665,12 @@ select:focus-visible {
 }
 .event.custom {
   border: 0;
-  background: color-mix(in srgb, var(--shift-color) 82%, #1e293b);
-  color: #ffffff;
+  background: color-mix(
+    in srgb,
+    var(--shift-color) var(--custom-shift-color-mix),
+    var(--custom-shift-color-base)
+  );
+  color: var(--shift-custom-text);
 }
 .event-name,
 .event-time {
@@ -725,7 +729,11 @@ select:focus-visible {
   background: var(--night-bg);
 }
 .legend-dot.custom {
-  background: color-mix(in srgb, var(--shift-color) 82%, #1e293b);
+  background: color-mix(
+    in srgb,
+    var(--shift-color) var(--custom-shift-color-mix),
+    var(--custom-shift-color-base)
+  );
 }
 .legend-holiday {
   display: inline-block;
@@ -1153,11 +1161,19 @@ select:focus-visible {
   color: var(--text-secondary);
 }
 .app-shell[data-theme='dark'] .event.custom {
-  background: color-mix(in srgb, var(--shift-color) 68%, #0f172a);
-  color: #ffffff;
+  background: color-mix(
+    in srgb,
+    var(--shift-color) var(--custom-shift-color-mix),
+    var(--custom-shift-color-base)
+  );
+  color: var(--shift-custom-text);
 }
 .app-shell[data-theme='dark'] .legend-dot.custom {
-  background: color-mix(in srgb, var(--shift-color) 68%, #0f172a);
+  background: color-mix(
+    in srgb,
+    var(--shift-color) var(--custom-shift-color-mix),
+    var(--custom-shift-color-base)
+  );
 }
 .app-shell[data-theme='dark'] .event.day .event-time {
   color: var(--day-time);

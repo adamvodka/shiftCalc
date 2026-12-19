@@ -466,20 +466,30 @@
   margin-top: 9px;
 }
 .cycle-preview span {
-  background: #f0efff;
-  color: #5e55c9;
   border-radius: 20px;
-  border: 1px solid transparent;
-  border-left: 3px solid transparent;
+  border: 0;
   padding: 5px 9px;
   font-size: 9px;
 }
 .cycle-preview .cycle-preview-off {
-  background: #f0f1f5;
-  color: #777b8d;
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }
-.cycle-preview .cycle-preview-shift {
-  color: #34364a;
+.cycle-preview .cycle-preview-day {
+  background: var(--day-bg);
+  color: var(--day-text);
+}
+.cycle-preview .cycle-preview-night {
+  background: var(--night-bg);
+  color: var(--night-text);
+}
+.cycle-preview .cycle-preview-custom {
+  background: color-mix(
+    in srgb,
+    var(--shift-color, var(--text-muted)) var(--custom-shift-color-mix),
+    var(--custom-shift-color-base)
+  );
+  color: var(--shift-custom-text);
 }
 .rotation-card > div {
   flex: 1;
@@ -726,13 +736,6 @@
 .app-shell[data-theme='dark'] .definition-row strong,
   .app-shell[data-theme='dark'] .rotation-card strong {
   color: #e6e8f0;
-}
-.app-shell[data-theme='dark'] .cycle-preview .cycle-preview-shift {
-  color: #e1e3ed;
-}
-.app-shell[data-theme='dark'] .cycle-preview .cycle-preview-off {
-  color: #a0a5b8;
-  background: #303343;
 }
 .app-shell[data-theme='dark'] .step-arrow,
   .app-shell[data-theme='dark'] .step-remove {

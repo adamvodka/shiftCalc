@@ -25,11 +25,14 @@ export function AppearanceSettings({ preferences, onChange }: Props) {
           <Icon icon={Moon} size={18} />
         </span>
         <span className="preference-copy">
-          <strong>Tryb ciemny</strong>
-          <small>Włącza ciemną kolorystykę aplikacji.</small>
+          <strong id="dark-mode-label">Tryb ciemny</strong>
+          <small id="dark-mode-description">Włącza ciemną kolorystykę aplikacji.</small>
         </span>
         <input
           type="checkbox"
+          role="switch"
+          aria-labelledby="dark-mode-label"
+          aria-describedby="dark-mode-description"
           checked={preferences.darkMode}
           onChange={(event) => update('darkMode', event.target.checked)}
         />
@@ -39,11 +42,14 @@ export function AppearanceSettings({ preferences, onChange }: Props) {
           <Icon icon={CalendarRange} size={18} />
         </span>
         <span className="preference-copy">
-          <strong>Numery tygodni</strong>
-          <small>Wyświetla numery tygodni w kalendarzu.</small>
+          <strong id="week-numbers-label">Numery tygodni</strong>
+          <small id="week-numbers-description">Wyświetla numery tygodni w kalendarzu.</small>
         </span>
         <input
           type="checkbox"
+          role="switch"
+          aria-labelledby="week-numbers-label"
+          aria-describedby="week-numbers-description"
           checked={preferences.showWeekNumbers}
           onChange={(event) => update('showWeekNumbers', event.target.checked)}
         />
