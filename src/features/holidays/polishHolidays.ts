@@ -61,21 +61,28 @@ interface CachedHolidays {
   holidays: Holiday[]
 }
 
+const refreshRequests = new Map<number, Promise<Holiday[]>>()
+
 export function readCachedPolishHolidays(year: number): Holiday[] | undefined {
   try {
     const raw = localStorage.getItem(`${CACHE_PREFIX}${year}`)
     if (!raw) return undefined
     const cached = JSON.parse(raw) as CachedHolidays
     if (!Array.isArray(cached.holidays) || cached.holidays.length === 0) return undefined
-    return cached.holidays.filter(
+    const holidays = cached.holidays.filter(
       (holiday) =>
         typeof holiday?.date === 'string' &&
         holiday.date.startsWith(`${year}-`) &&
         typeof holiday.name === 'string',
     )
+    return holidays.length > 0 ? holidays : undefined
   } catch {
     return undefined
   }
+}
+
+export function getLocalPolishHolidays(year: number): Holiday[] {
+  return readCachedPolishHolidays(year) ?? getStatutoryPolishHolidays(year)
 }
 
 function mergeHolidays(year: number, apiHolidays: NagerHoliday[]): Holiday[] {
@@ -104,6 +111,17 @@ export async function loadPolishHolidays(year: number): Promise<Holiday[]> {
 }
 
 export async function refreshPolishHolidays(year: number): Promise<Holiday[]> {
+  const existingRequest = refreshRequests.get(year)
+  if (existingRequest) return existingRequest
+
+  const request = fetchPolishHolidays(year).finally(() => {
+    refreshRequests.delete(year)
+  })
+  refreshRequests.set(year, request)
+  return request
+}
+
+async function fetchPolishHolidays(year: number): Promise<Holiday[]> {
   if (!navigator.onLine) throw new Error('Brak połączenia z internetem.')
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), 4000)

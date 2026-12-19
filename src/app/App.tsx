@@ -7,6 +7,7 @@ import { TopBar } from '../components/Navigation/TopBar'
 import { ShiftEditor } from '../components/ShiftEditor/ShiftEditor'
 import { CalendarAddMenu } from '../components/Calendar/CalendarAddMenu'
 import {
+  getLocalPolishHolidays,
   getStatutoryPolishHolidays,
   loadPolishHolidays,
   readCachedPolishHolidays,
@@ -122,7 +123,7 @@ function PersonalApp() {
   const [rotationStart, setRotationStart] = useState<string | null>(null)
   const [rotationError, setRotationError] = useState('')
   const [holidays, setHolidays] = useState(() =>
-    getStatutoryPolishHolidays(new Date().getFullYear()),
+    getLocalPolishHolidays(new Date().getFullYear()),
   )
   useLayoutEffect(() => {
     const backgroundColor = preferences.darkMode ? '#171923' : '#f6f7fb'
@@ -161,6 +162,8 @@ function PersonalApp() {
   const holidayYear = month.getFullYear()
   useEffect(() => {
     let isCurrent = true
+    const cached = readCachedPolishHolidays(holidayYear)
+    setHolidays(cached ?? getStatutoryPolishHolidays(holidayYear))
     loadPolishHolidays(holidayYear).then((result) => {
       if (isCurrent) setHolidays(result)
     })
@@ -180,7 +183,7 @@ function PersonalApp() {
     )
     return forSelectedYear.length > 0
       ? forSelectedYear
-      : getStatutoryPolishHolidays(holidayYear)
+      : getLocalPolishHolidays(holidayYear)
   }, [holidays, holidayYear])
 
   const monthShifts = useMemo(() => {

@@ -945,11 +945,7 @@ select:focus-visible {
     border: 0;
   }
   .main-content .calendar-grid.show-week-numbers {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-  .main-content .week-number-heading,
-  .main-content .week-number {
-    display: none;
+    grid-template-columns: 23px repeat(7, minmax(0, 1fr));
   }
   .day-cell {
     padding: 4px 3px;
