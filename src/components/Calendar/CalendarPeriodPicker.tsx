@@ -48,11 +48,12 @@ export function CalendarPeriodPicker({
     { length: lastYear - firstYear + 1 },
     (_, index) => firstYear + index,
   )
+  const monthOptions = Array.from({ length: years.length * 12 }, (_, index) => index)
 
   useLayoutEffect(() => {
     if (!open) return
     monthWheelRef.current?.scrollTo({
-      top: month.getMonth() * rowHeight,
+      top: ((month.getFullYear() - firstYear) * 12 + month.getMonth()) * rowHeight,
       behavior: 'instant',
     })
     yearWheelRef.current?.scrollTo({
@@ -95,10 +96,26 @@ export function CalendarPeriodPicker({
 
   function updateMonthFromScroll(element: HTMLDivElement) {
     const index = Math.min(
-      monthNames.length - 1,
+      monthOptions.length - 1,
       Math.max(0, Math.round(element.scrollTop / rowHeight)),
     )
-    setDraft((current) => ({ ...current, month: index }))
+    const year = firstYear + Math.floor(index / 12)
+    const selectedMonth = index % 12
+    const yearIndex = year - firstYear
+    if (
+      yearWheelRef.current &&
+      Math.round(yearWheelRef.current.scrollTop / rowHeight) !== yearIndex
+    ) {
+      yearWheelRef.current.scrollTo({
+        top: yearIndex * rowHeight,
+        behavior: 'instant',
+      })
+    }
+    setDraft((current) =>
+      current.year === year && current.month === selectedMonth
+        ? current
+        : { month: selectedMonth, year },
+    )
   }
 
   function updateYearFromScroll(element: HTMLDivElement) {
@@ -106,14 +123,31 @@ export function CalendarPeriodPicker({
       years.length - 1,
       Math.max(0, Math.round(element.scrollTop / rowHeight)),
     )
-    setDraft((current) => ({ ...current, year: years[index] }))
+    const year = years[index]
+    const monthIndex = index * 12 + draft.month
+    if (
+      monthWheelRef.current &&
+      Math.round(monthWheelRef.current.scrollTop / rowHeight) !== monthIndex
+    ) {
+      monthWheelRef.current.scrollTo({
+        top: monthIndex * rowHeight,
+        behavior: 'instant',
+      })
+    }
+    setDraft((current) => (current.year === year ? current : { ...current, year }))
   }
 
   function selectMonth(value: number) {
-    setDraft((current) => ({ ...current, month: value }))
+    const year = firstYear + Math.floor(value / 12)
+    const selectedMonth = value % 12
+    setDraft({ month: selectedMonth, year })
     monthWheelRef.current?.scrollTo({
       top: value * rowHeight,
-      behavior: 'smooth',
+      behavior: 'instant',
+    })
+    yearWheelRef.current?.scrollTo({
+      top: (year - firstYear) * rowHeight,
+      behavior: 'instant',
     })
   }
 
@@ -121,7 +155,11 @@ export function CalendarPeriodPicker({
     setDraft((current) => ({ ...current, year: value }))
     yearWheelRef.current?.scrollTo({
       top: (value - firstYear) * rowHeight,
-      behavior: 'smooth',
+      behavior: 'instant',
+    })
+    monthWheelRef.current?.scrollTo({
+      top: ((value - firstYear) * 12 + draft.month) * rowHeight,
+      behavior: 'instant',
     })
   }
 
@@ -159,8 +197,6 @@ export function CalendarPeriodPicker({
             ))}
           </div>
           <span className="calendar-period-wheel-highlight" />
-          <span className="calendar-period-wheel-mask calendar-period-wheel-mask-top" />
-          <span className="calendar-period-wheel-mask calendar-period-wheel-mask-bottom" />
         </div>
       </div>
     )
@@ -246,12 +282,12 @@ export function CalendarPeriodPicker({
               >
                 {renderWheel(
                   'Miesiąc',
-                  monthNames.map((_, index) => index),
-                  draft.month,
+                  monthOptions,
+                  (draft.year - firstYear) * 12 + draft.month,
                   monthWheelRef,
                   updateMonthFromScroll,
                   selectMonth,
-                  (value) => monthNames[value],
+                  (value) => monthNames[value % 12],
                 )}
                 {renderWheel(
                   'Rok',

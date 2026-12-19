@@ -128,6 +128,28 @@
   scrollbar-width: none;
   scroll-snap-type: y mandatory;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 20%) 10%,
+      rgb(0 0 0 / 65%) 30%,
+      #000 50%,
+      rgb(0 0 0 / 65%) 70%,
+      rgb(0 0 0 / 20%) 90%,
+      transparent 100%
+    );
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 20%) 10%,
+      rgb(0 0 0 / 65%) 30%,
+      #000 50%,
+      rgb(0 0 0 / 65%) 70%,
+      rgb(0 0 0 / 20%) 90%,
+      transparent 100%
+    );
 }
 .calendar-period-wheel::-webkit-scrollbar {
   display: none;
@@ -169,22 +191,6 @@
   border-radius: 8px;
   background: var(--surface-soft);
   pointer-events: none;
-}
-.calendar-period-wheel-mask {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  left: 0;
-  height: var(--wheel-padding);
-  pointer-events: none;
-}
-.calendar-period-wheel-mask-top {
-  top: 0;
-  background: linear-gradient(to bottom, var(--surface) 10%, transparent);
-}
-.calendar-period-wheel-mask-bottom {
-  bottom: 0;
-  background: linear-gradient(to top, var(--surface) 10%, transparent);
 }
 .app-shell[data-theme='dark'] .calendar-period-trigger {
   background: var(--surface-soft);
